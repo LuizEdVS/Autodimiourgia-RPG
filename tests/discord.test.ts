@@ -135,3 +135,27 @@ test('uma falha de gravação não consome a interação nem o pedido',t=>{
   db.exec('DROP TRIGGER falha')
   assert.match(mesa.handle(press).content,/d20/)
 })
+
+test('50 partidas completas com botões fora de ordem, duplicados e dados extremos',t=>{
+  const {db,send,start}=setup(t)
+  let rolls=0
+  const table=new DiscordTable(db,config,()=>++rolls%2?1:20)
+  let previous=''
+  for(let id=1;id<=50;id++) {
+    start()
+    for(const user of [host,guest,host,guest,host,guest]) {
+      const {button}=send(user,'acao',{texto:'agir'})
+      assert.ok(button)
+      assert.equal(table.handle(click(user,previous)).private,true)
+      const req=click(user,button)
+      assert.match(table.handle(req).content,/d20/)
+      assert.equal(table.handle(req).private,true)
+      previous=button
+    }
+    assert.equal(table.game.game.journal(id).length,6)
+    assert.deepEqual(table.game.state(id).heroes.map(h=>h.vida),[2,3])
+  }
+  assert.equal(rolls,300)
+  assert.equal(db.prepare('PRAGMA integrity_check').get()?.integrity_check,'ok')
+  assert.equal(db.prepare('PRAGMA foreign_key_check').get(),undefined)
+})

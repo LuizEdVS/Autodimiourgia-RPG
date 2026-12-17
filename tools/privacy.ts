@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 
 const allowed = /^(?:\.github\/workflows\/testes\.yml|\.env\.example|\.gitignore|\.gitattributes|README\.md|CONTRIBUTING\.md|INICIAR\.cmd|package\.json|(?:src|tools|tests)\/[A-Za-z0-9_.-]+\.ts|docs\/[A-Za-z0-9_-]+\.md)$/
-const credential = /(?:^|\n)[ \t]*(?:OPENAI_API_KEY|DISCORD_TOKEN|AUTODIMIOURGIA_DATA_DIR)[ \t]*=[ \t]*[^\r\n\s]+|(?:sk-|ghp_|github_pat_)[a-zA-Z0-9_-]{18,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|[A-Z]:[\\/]Users[\\/][^\\/\s]+[\\/]/i
+const credential = /(?:^|\n)[ \t]*(?:OPENAI_API_KEY|DISCORD_TOKEN|DISCORD_[A-Z_]+_ID|AUTODIMIOURGIA_DATA_DIR)[ \t]*=[ \t]*[^\r\n\s]+|(?:sk-|ghp_|github_pat_)[a-zA-Z0-9_-]{18,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|[A-Z]:[\\/]Users[\\/][^\\/\s]+[\\/]/i
 
 export function inspectIndex(root:string) {
   const git = (...args:string[])=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024})

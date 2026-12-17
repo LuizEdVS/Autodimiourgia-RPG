@@ -141,3 +141,10 @@ test('recusa um arquivo privado incluído à força no índice',t=>{
   git('add','-f','.env')
   assert.throws(()=>inspectIndex(code),/lista pública/)
 })
+test('índice recusa IDs de servidores preenchidos no modelo público',t=>{
+  const {code,git}=fixture(t)
+  git('init','-q')
+  writeFileSync(join(code,'.env.example'),'DISCORD_'+'GUILD_ID=111111111111111111')
+  git('add','.env.example')
+  assert.throws(()=>inspectIndex(code),/privado/)
+})

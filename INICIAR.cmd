@@ -28,6 +28,10 @@ exit /b %errorlevel%
 :start
 if /I "%~1"=="teste" (
   "%NODE_EXE%" src/cli.ts vila
+) else if /I "%~1"=="discord" (
+  "%NODE_EXE%" src/cli.ts discord
+) else if /I "%~1"=="registrar" (
+  "%NODE_EXE%" src/cli.ts registrar
 ) else if /I "%~1"=="restaurar" (
   "%NODE_EXE%" src/cli.ts restaurar "%~2" "%~3"
 ) else (

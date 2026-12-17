@@ -1,10 +1,14 @@
 # Autodimiourgia RPG
 
-**v0.7.0-beta.1 · Etapa 07 em desenvolvimento · Mesa local em português**
+**v0.7.0-beta.2 · Etapa 07 em desenvolvimento · Mesa local em português**
 
 O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 
 [Baixar o código](https://github.com/LuizEdVS/Autodimiourgia-RPG/archive/refs/heads/main.zip) · [Guia da aventura](docs/FAROL.md) · [Plano de desenvolvimento](docs/PLANO.md) · [Como contribuir](CONTRIBUTING.md)
+
+## Discord em teste
+
+A opção **22** demonstra a partida de duas contas fictícias e o bloqueio de um clique indevido. Para testar com amigos, siga o [guia de instalação e comandos do Discord](docs/DISCORD.md). A integração usa texto e botões, com narração local, sem chamadas pagas à OpenAI. Ainda falta validar a conexão em um servidor real. Voz e captação de áudio ficam para a etapa 08.
 
 ## Jogar em dupla
 
@@ -111,13 +115,13 @@ A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `au
 
 ~~~sh
 node src/cli.ts vila
-node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts tests/discord.test.ts
+node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts tests/discord.test.ts tests/discordNetwork.test.ts
 ~~~
 
 A primeira linha compara duas vilas temporárias em memória. A segunda requer Git e exercita isolamento, privacidade, inventário, recuperação, migração e uso pelo terminal. Em ambientes sem permissão para criar junções, o teste sinaliza que simulou a resolução do caminho.
 
 ## Próxima entrega
 
-A integração com a IA foi testada com respostas simuladas. A etapa 05 aguarda uma partida de validação com o serviço real. A etapa 06 foi validada em Linux com dados fictícios. A etapa 07 prevê os primeiros comandos do Discord.
+A integração com a IA foi testada com respostas simuladas. A etapa 05 aguarda uma partida de validação com o serviço real. A etapa 06 foi validada em Linux com dados fictícios. Na etapa 07, o bot já responde nos testes locais. A próxima verificação é uma partida com duas contas em um servidor de teste.
 
 Projeto de **LuizEdVS**, desenvolvido com apoio de IA. Sugestões e relatos reproduzíveis são bem-vindos nas [issues](https://github.com/LuizEdVS/Autodimiourgia-RPG/issues).

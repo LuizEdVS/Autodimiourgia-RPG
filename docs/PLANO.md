@@ -6,7 +6,7 @@
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
 5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Falta validar o provedor de IA real.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
-7. **Em desenvolvimento** · Vínculos do Discord, comandos e botões por pedido, com testes locais de isolamento entre contas e sessões.
+7. **Em desenvolvimento** · [Bot do Discord](DISCORD.md) com comandos, botões por pedido, vínculo de fichas e canais opcionais. Falta uma partida em servidor real.
 8. Voz com consentimento e alternativa por texto.
 9. Troca de sistemas e histórias sem misturar mundos.
 10. Relações, reputação, economia e passagem do tempo.
@@ -36,3 +36,14 @@ A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5
 - [x] Recusar cópia alterada, destino ocupado e pasta do Git.
 
 O teste de restauração usa dados fictícios em Linux. O iniciador específico do Windows ainda precisa ser conferido nessa plataforma. A validação paga da etapa 05 permanece pendente.
+
+## Etapa 07 · Prévia 0.7.0-beta.2
+
+- [x] Simular duas contas, bloquear mensagens diretas e validar autor, campanha, sessão e pedido.
+- [x] Rejeitar respostas atrasadas, cliques repetidos e tentativas de terceiros. Testar pausa e reinício.
+- [x] Verificar isolamento da ficha e de notas, narração, histórico e envio explícito de falas.
+- [x] Testar reconexão do Gateway e perda de resposta. Exercitar HTTP e WebSocket em rede local.
+- [ ] Executar o roteiro do guia do Discord em um servidor autorizado com duas contas reais.
+- [ ] Confirmar a execução dos testes do iniciador do Windows no GitHub Actions ou em um PC Windows.
+
+A integração não requer a API paga da OpenAI. O teste com o provedor real permanece adiado por custo.

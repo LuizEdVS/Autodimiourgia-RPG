@@ -1,3 +1,5 @@
+import { discordDemo } from './discordDemo.ts'
+import { discord } from './discord.ts'
 import { existsSync } from 'node:fs'
 import { restore } from './backups.ts'
 import { join, dirname } from 'node:path'
@@ -15,6 +17,7 @@ try {
     console.log('Instalação restaurada em',result.program)
     console.log('Banco recuperado em',result.file)
   } else if (args.length) throw Error('Use AUTODIMIOURGIA_DATA_DIR para escolher a pasta.')
+  else if(command==='simular-discord') discordDemo()
   else if (command === 'geracoes') {
     legacyDemo()
   } else if (command === 'memoria') {
@@ -24,18 +27,27 @@ try {
     console.log('Participantes fictícios: ' + demo())
     console.log('OK | A e B começaram idênticas. Bento foi à ponte somente em A.')
     console.log('As duas vilas foram descartadas. Nenhuma campanha foi aberta.')
-  } else if (command === 'iniciar' || command === 'mesa') {
+  } else if(command==='registrar') {
+    await discord('',true)
+  } else if (command === 'iniciar' || command === 'mesa' || command==='discord') {
     const sibling=join(dirname(app),'RPG IA')
     const recovered=existsSync(join(app,'.restaurada.local.json'))
     if(recovered && !existsSync(join(sibling,'autodimiourgia.db')))
       throw Error('Banco restaurado ausente. Confira a pasta RPG IA ao lado do programa.')
-    const result=initialize(recovered?sibling:(process.env.AUTODIMIOURGIA_DATA_DIR??sibling))
-    console.log('Autodimiourgia RPG | Etapa 07')
-    console.log('Pasta privada: ' + result.path)
-    console.log(result.existing ? 'Banco local reconhecido e preservado.' : 'Banco local criado.')
-    if (command==='mesa') await menu(result.file)
-    else console.log('Use "node src/cli.ts mesa" para abrir a mesa local.')
+    const target=recovered?sibling:(process.env.AUTODIMIOURGIA_DATA_DIR??sibling)
+    if(command==='discord') await discord(target,false)
+    else {
+      const result=initialize(target)
+      console.log('Autodimiourgia RPG | Etapa 07')
+      console.log('Pasta privada: ' + result.path)
+      console.log(result.existing ? 'Banco local reconhecido e preservado.' : 'Banco local criado.')
+      if (command==='mesa') await menu(result.file)
+      else console.log('Use "node src/cli.ts mesa" para abrir a mesa local.')
+    }
   } else {
+    console.log('node src/cli.ts simular-discord  Demonstra a mesa sem rede')
+    console.log('node src/cli.ts registrar  Registra /mesa no servidor configurado')
+    console.log('node src/cli.ts discord    Inicia o bot local')
     console.log('node src/cli.ts restaurar <cópia> <destino vazio>   Recupera a mesa sem abrir a original')
     console.log('node src/cli.ts iniciar   Prepara armazenamento externo')
     console.log('node src/cli.ts mesa      Gerencia campanhas, fichas e cenas')

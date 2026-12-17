@@ -1,0 +1,76 @@
+# Discord em dupla · O Farol das Marés
+
+A versão 0.7.0-beta.2 usa o chat da chamada ou um canal de texto da mesma comunidade. Os dois jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
+
+## Primeiro, experimente sem uma conta
+
+Abra `INICIAR.cmd` e escolha **22** ou execute `node src/cli.ts simular-discord`. A demonstração usa duas contas fictícias. Sol tenta clicar no botão de Mar. O bot recusa, aceita o clique de Mar e calcula 14 + 3 = 17. O dado fixo aparece só nessa simulação. Nenhuma mensagem é enviada. O comando direto dispensa abrir o banco particular.
+
+## Preparar um servidor de teste
+
+1. Crie uma aplicação exclusiva para a mesa no [portal do Discord](https://discord.com/developers/applications). Copie o **Application ID**. Na seção **Bot**, obtenha o token em um computador de confiança. Nunca envie o token ao chat, ao GitHub ou aos jogadores. Se ele for exposto, gere um novo.
+2. Em **Installation**, configure **Guild Install** com os escopos `bot` e `applications.commands`. Permita ver o canal e enviar mensagens. Não é preciso dar permissão de administrador ou habilitar intents privilegiadas. Deixe **Interactions Endpoint URL** vazio para receber os comandos pelo Gateway.
+3. Use o link de instalação da aplicação para adicioná-la a um servidor em que você possa gerenciar aplicativos. Restrinja o canal de teste aos dois jogadores e ao bot. Confira se os jogadores podem usar comandos de aplicativos. Outras pessoas que enxergam esse canal também enxergam as respostas públicas da mesa.
+4. Ative o modo desenvolvedor nas configurações avançadas do Discord. Copie os IDs do servidor, do canal da mesa e da conta que abrirá a partida. Para tentar usar o chat da chamada, copie o ID do canal de voz. Se o servidor bloquear comandos ali, use um canal de texto comum.
+5. Convide a segunda pessoa para o servidor. Só o computador que executa o bot precisa do programa, de Node.js 24.12 ou superior e das configurações abaixo. Mantenha uma única instância do bot em execução.
+
+## Iniciar no Windows
+
+Abra o PowerShell dentro da pasta extraída que contém `INICIAR.cmd`. Use o bloco abaixo. Ele solicita os IDs e oculta o token enquanto você digita. Os valores são usados nesta janela. Feche a janela ao terminar.
+
+~~~powershell
+$env:DISCORD_APP_ID = Read-Host "ID da aplicação"
+$env:DISCORD_GUILD_ID = Read-Host "ID do servidor"
+$env:DISCORD_CHANNEL_ID = Read-Host "ID do canal da mesa"
+$env:DISCORD_HOST_ID = Read-Host "Seu ID de usuário como anfitrião"
+$env:DISCORD_NARRATION_ID = Read-Host "Canal de narração ou Enter"
+$env:DISCORD_DICE_ID = Read-Host "Canal de dados ou Enter"
+$env:DISCORD_TRANSCRIPT_ID = Read-Host "Canal de falas autorizadas ou Enter"
+$segredo = Read-Host "Token do bot" -AsSecureString
+try {
+    $env:DISCORD_TOKEN = [System.Net.NetworkCredential]::new("", $segredo).Password
+    .\INICIAR.cmd registrar
+    if ($LASTEXITCODE -eq 0) { .\INICIAR.cmd discord }
+} finally {
+    Remove-Item -LiteralPath Env:DISCORD_TOKEN -ErrorAction SilentlyContinue
+    $segredo.Dispose()
+}
+~~~
+
+O registro cria ou atualiza somente o comando **/mesa** dessa aplicação no servidor indicado. Se já registrou a mesma versão, pode executar só o segundo comando com o ambiente configurado. Em outros sistemas use `node src/cli.ts registrar` e `node src/cli.ts discord`. O programa não carrega arquivos .env automaticamente.
+
+Os três canais opcionais devem ser de texto, distintos, no mesmo servidor e restritos aos participantes. A narração e os resultados continuam aparecendo no canal principal. As cópias opcionais podem falhar sem invalidar a rolagem. O histórico de falas recebe somente o texto que a pessoa enviar por **/mesa fala**. Cada envio autoriza só aquela frase. Esse registro é manual e não transcreve áudio.
+
+## Jogar
+
+O anfitrião é o primeiro jogador. Ele controla o convite e pode fechar a mesa. Ambos jogam e o programa conduz as cenas. No Discord, digite `/mesa`, selecione o subcomando e preencha os campos exibidos.
+
+| Quem | Comando | O que acontece |
+|---|---|---|
+| Anfitrião | `/mesa abrir personagem:Mar parceiro:@colega` | Convida uma pessoa específica e assume a ficha de guia. |
+| Pessoa convidada | `/mesa entrar personagem:Sol` | Aceita o convite e assume a ficha de piloto. O grupo vê a primeira cena. |
+| Pessoa da vez | `/mesa acao texto:Examino as marcas da maré` | O bot propõe a perícia e exibe **Rolar d20**. Só a conta da vez pode clicar. |
+| Pessoa da vez | `/mesa corrigir` | Invalida o botão antes da rolagem e permite escolher de novo. |
+| Ambos | `/mesa cena` | Recupera a pergunta ou o botão atual sem sorteio extra. |
+| Ambos | `/mesa ficha` | Responde só a quem pediu, com a própria vida e os bônus. |
+| Ambos | `/mesa historico` | Mostra os dados e os totais da partida atual ou da última encerrada no canal. |
+| Ambos | `/mesa pausar` e `/mesa retomar` | Suspende as ações e continua no mesmo turno. |
+| Ambos | `/mesa fala texto:Vou na frente` | Publica a fala no canal opcional de registro. Não avança o turno. |
+| Anfitrião | `/mesa encerrar confirmacao:ENCERRAR` | Fecha a mesa atual e invalida os botões. Para voltar depois pelo Discord, prefira pausar. |
+
+O jogo também aceita 1, 2 ou 3 em **acao**. O reconhecimento local procura verbos em português. Em caso de ambiguidade, escolha a manobra pelo número. O jogo segue as três cenas e os três finais do [guia do Farol](FAROL.md).
+
+## Retomar e proteger a partida
+
+Use **Ctrl+C** para desligar o bot. Reinicie com o mesmo banco, aplicativo, servidor, canal e anfitrião. Use **/mesa cena** ou **/mesa retomar**. Se faltou a resposta de um clique, confira **/mesa historico** antes de tentar de novo. Uma mesa ativa não aparece na retomada local da opção 17. Depois do encerramento antecipado, a partida incompleta fica disponível localmente em pausa.
+
+A versão 7 do banco privado registra os IDs usados nos vínculos e na deduplicação, as fichas e a partida. O texto de ação confirmado fica no diário local. Tokens de acesso não entram no banco. As falas enviadas ao canal opcional ficam no Discord. Não digite segredos em ações, nomes ou falas. A criação de uma cópia ocorre no encerramento da mesa com personagens, na conclusão da história e no desligamento normal do bot quando houver alterações. Consulte o [guia de recuperação](RECUPERACAO.md).
+
+## Validação que falta em servidor real
+
+- Conferir que o comando aparece e o bot consegue responder no canal escolhido.
+- Usar duas contas. Tentar o botão de outra pessoa, pausar antes do clique, reiniciar o bot e recuperar o mesmo teste.
+- Conferir que o resultado aparece uma vez, que a ficha é privada e que os canais opcionais recebem apenas os dados escolhidos.
+- Encerrar, abrir outra mesa e tentar o botão anterior. Conferir o histórico e a cópia de segurança.
+
+Os testes locais usam respostas simuladas e uma conexão WebSocket e HTTP em rede local. Não exigem token. A validação no Discord depende de um bot instalado. Referências oficiais para [instalação](https://docs.discord.com/developers/quick-start/getting-started), [comandos](https://docs.discord.com/developers/interactions/application-commands), [respostas](https://docs.discord.com/developers/interactions/receiving-and-responding) e [Gateway](https://docs.discord.com/developers/events/gateway).

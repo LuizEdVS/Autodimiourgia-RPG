@@ -75,6 +75,7 @@ export class DiscordTable {
        !validId(user?.id)||user?.bot||!validId(event.id)||!event.data) return invalid()
     const entry=event.data.options?.[0]
     const button=event.type===3 && event.data.component_type===2
+    if(button && typeof event.data.custom_id!=='string') return invalid()
     if(!button && (event.type!==2||event.data.type!==1||event.data.name!=='mesa'||entry?.type!==1||
       event.data.options?.length!==1||!command.options.some(o=>o.name===entry.name))) return invalid()
     const action=button?'dado':entry!.name
