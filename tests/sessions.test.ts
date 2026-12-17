@@ -53,7 +53,7 @@ test('opção 19 protege o painel privado quando a mesa é reaberta',t=>{
   assert.match(menu('2','PRIVADO','0'),/Rastro secreto/)
 })
 
-test('v5 para v6 ensaia uma cópia e retoma em pausa sem jogar de novo',t=>{
+test('v5 para v7 ensaia uma cópia e retoma em pausa sem jogar de novo',t=>{
   const {db,dir}=fixture(t)
   const game=new Lighthouse(db,()=>14)
   const id=game.create('Mar','Sol')
@@ -62,7 +62,7 @@ test('v5 para v6 ensaia uma cópia e retoma em pausa sem jogar de novo',t=>{
   game.roll(id,a.id,first)
   const second=game.request(id,b.id,'agir','Texto ainda não confirmado')
   game.pause(id,true)
-  db.exec('DROP TABLE pendencias; PRAGMA user_version=5')
+  db.exec('DROP TABLE interacoes_discord; DROP TABLE mesas_discord; DROP TABLE pendencias; PRAGMA user_version=5')
   db.close()
   const next=new DatabaseSync(initialize(dir).file)
   try {

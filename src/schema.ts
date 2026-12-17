@@ -1,3 +1,4 @@
+import { schemaV7 } from './schemaV7.ts'
 import { schemaV5 } from './schemaV5.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { checkDatabase,rehearse } from './migration.ts'
@@ -107,7 +108,7 @@ export function atomic<T>(db: DatabaseSync, run:()=>T):T {
   }
 }
 
-export const currentVersion=6
+export const currentVersion=7
 
 export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
   const version=(conn:DatabaseSync)=>Number(conn.prepare('PRAGMA user_version').get()?.user_version)
@@ -120,7 +121,7 @@ export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
     if(initial<=2) conn.exec(schemaV3)
     if(initial<=3) conn.exec(schemaV4)
     if(initial<=4) conn.exec(schemaV5)
-    conn.exec(`
+    if(initial<=5) conn.exec(`
       CREATE TABLE pendencias (
         id INTEGER PRIMARY KEY, campanha INTEGER NOT NULL, sessao INTEGER NOT NULL,
         texto TEXT NOT NULL, resolvida INTEGER NOT NULL DEFAULT 0 CHECK(resolvida IN (0,1)),
@@ -128,6 +129,7 @@ export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
       ) STRICT;
       PRAGMA user_version=6;
     `)
+    conn.exec(schemaV7)
   }
   const compare=existing?rehearse(db,directory,currentVersion,migrate):undefined
   atomic(db,()=>{

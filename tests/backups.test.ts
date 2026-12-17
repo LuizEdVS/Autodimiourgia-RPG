@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import test,{type TestContext} from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -156,4 +157,26 @@ test('falha ao criar uma cópia não apaga o histórico nem publica um pacote in
   assert.throws(()=>snapshot(db,file),/incompleta/)
   assert.equal(game.list().length,1)
   assert.deepEqual(readdirSync(join(data,'backups')),[])
+})
+
+test('a versão 7 restaura e migra um pacote da versão 6 preservando o original',t=>{
+  const {file,db,destination,data}=setup(t)
+  const sessions=new Sessions(db)
+  const id=sessions.game.create('Antiga','Vila','Livre','1')
+  sessions.add(id,'Resolver a ponte')
+  db.exec('DROP TABLE interacoes_discord; DROP TABLE mesas_discord; PRAGMA user_version=6')
+  const folder=join(data,'backups','mesa-anterior')
+  mkdirSync(folder)
+  const copy=join(folder,basename(file))
+  db.prepare('VACUUM INTO ?').run(copy)
+  const bytes=readFileSync(copy)
+  writeFileSync(join(folder,'manifesto.json'),JSON.stringify({
+    programa:'autodimiourgia',versao:'0.6.0',banco:6,sha256:createHash('sha256').update(bytes).digest('hex')
+  }))
+  const after=new DatabaseSync(restore(folder,destination).file)
+  try {
+    assert.equal(after.prepare('PRAGMA user_version').get()?.user_version,7)
+    assert.equal(new Sessions(after).pending(id)[0].texto,'Resolver a ponte')
+    assert.deepEqual(readFileSync(copy),bytes)
+  } finally {after.close()}
 })

@@ -6,7 +6,7 @@
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
 5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Falta validar o provedor de IA real.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
-7. Bot e botões no Discord.
+7. **Em desenvolvimento** · Vínculos do Discord, comandos e botões por pedido, com testes locais de isolamento entre contas e sessões.
 8. Voz com consentimento e alternativa por texto.
 9. Troca de sistemas e histórias sem misturar mundos.
 10. Relações, reputação, economia e passagem do tempo.

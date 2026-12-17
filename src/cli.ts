@@ -30,7 +30,7 @@ try {
     if(recovered && !existsSync(join(sibling,'autodimiourgia.db')))
       throw Error('Banco restaurado ausente. Confira a pasta RPG IA ao lado do programa.')
     const result=initialize(recovered?sibling:(process.env.AUTODIMIOURGIA_DATA_DIR??sibling))
-    console.log('Autodimiourgia RPG | Etapa 06')
+    console.log('Autodimiourgia RPG | Etapa 07')
     console.log('Pasta privada: ' + result.path)
     console.log(result.existing ? 'Banco local reconhecido e preservado.' : 'Banco local criado.')
     if (command==='mesa') await menu(result.file)

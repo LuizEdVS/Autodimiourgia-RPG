@@ -23,7 +23,7 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
   }
   if(mode==='17') {
     id=await choose(db.prepare(`SELECT c.id,c.nome,f.turno FROM campanhas c JOIN farol f
-      ON f.campanha=c.id WHERE f.turno<6 ORDER BY c.id`).all(),'Aventura')
+      ON f.campanha=c.id WHERE f.turno<6 AND NOT EXISTS (SELECT 1 FROM mesas_discord d WHERE d.campanha=c.id AND d.encerrada=0) ORDER BY c.id`).all(),'Aventura')
     console.log(new Sessions(db).summary(id))
     const run=game.state(id)
     if(apiKey && run.chamadas<run.teto) {

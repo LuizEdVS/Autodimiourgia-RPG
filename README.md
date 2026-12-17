@@ -1,6 +1,6 @@
 # Autodimiourgia RPG
 
-**v0.6.0 · Etapa 06 · Retomada e cópias de segurança · Mesa local em português**
+**v0.7.0-beta.1 · Etapa 07 em desenvolvimento · Mesa local em português**
 
 O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 
@@ -101,7 +101,7 @@ Para transmitir um relato, use **13 → 3** enquanto ambos os NPCs estão vivos.
 
 A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `autodimiourgia.db` e as cópias de migração. Para indicar outro local, defina a variável de ambiente `AUTODIMIOURGIA_DATA_DIR` com um caminho absoluto externo ao Git. A mudança de pasta não transfere o banco. O programa não lê arquivos .env automaticamente.
 
-- A migração de bancos v1 a v5 para v6 ensaia as mudanças numa cópia e compara os dados em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
+- A migração de bancos v1 a v6 para v7 ensaia as mudanças numa cópia e compara os dados em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
 - As árvores HTML ficam em **RPG IA** e contêm nomes e vínculos da família escolhida. Trate os arquivos como privados.
 - O diário público da campanha só exibe eventos da mesa. O operador local tem acesso às notas privadas. Não há contas autenticadas nem criptografia do banco pelo programa.
 - Cada ação confirmada grava evento e alterações juntos. Reprocessar a mesma chave não reaplica o efeito. Digitar a ação novamente no menu cria outra chave.
@@ -111,7 +111,7 @@ A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `au
 
 ~~~sh
 node src/cli.ts vila
-node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts
+node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts tests/discord.test.ts
 ~~~
 
 A primeira linha compara duas vilas temporárias em memória. A segunda requer Git e exercita isolamento, privacidade, inventário, recuperação, migração e uso pelo terminal. Em ambientes sem permissão para criar junções, o teste sinaliza que simulou a resolução do caminho.

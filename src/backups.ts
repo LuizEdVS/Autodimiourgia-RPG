@@ -36,7 +36,7 @@ function checksum(file:string) {
   } finally {closeSync(fd)}
 }
 
-function verify(file:string) {
+function verify(file:string,expected=currentVersion) {
   regular(file)
   for(const suffix of ['-shm','-wal','-journal']) {
     if(lstatSync(file+suffix,{throwIfNoEntry:false})) throw Error('Cópia com arquivos auxiliares inesperados.')
@@ -44,13 +44,13 @@ function verify(file:string) {
   const db=new DatabaseSync(file,{readOnly:true})
   try {
     db.exec('PRAGMA trusted_schema=OFF')
-    if(db.prepare('PRAGMA user_version').get()?.user_version!==currentVersion ||
+    if(db.prepare('PRAGMA user_version').get()?.user_version!==expected ||
       db.prepare("SELECT valor FROM metadados WHERE chave='aplicacao'").get()?.valor!=='autodimiourgia')
       throw Error('Banco de outra aplicação ou versão.')
     checkDatabase(db)
     for(const table of ['jogadores','sistemas','universos','campanhas','temporadas','sessoes','fichas','itens',
       'eventos','cenas','npcs','lembrancas','pessoas','vinculos','nascimentos','encontros','farol','equipe',
-      'testes_farol','pendencias']) {
+      'testes_farol','pendencias',...(expected>=7?['mesas_discord','interacoes_discord']:[])]) {
       if(!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?").get(table))
         throw Error('Estrutura incompleta na cópia.')
     }
@@ -94,7 +94,7 @@ function installRuntime(target:string) {
   const sources=[
     'actions','adventureMenu','backups','campaigns','cli','familyMenu','familyPage','generations','legacyDemo',
     'lighthouse','memories','memoryDemo','memoryMenu','menu','migration','narrator','schema','schemaV4',
-    'schemaV5','sessions','storage','vila'
+    'schemaV5','schemaV7','sessions','storage','vila'
   ].map(n=>n+'.ts')
   for(const path of ['INICIAR.cmd','package.json','.gitignore',...sources.map(n=>join('src',n))]) {
     const origin=join(app,path)
@@ -116,9 +116,9 @@ export function restore(source:string,destination:string) {
   const data=JSON.parse(readFileSync(info,'utf8'))
   const original=join(dir,name)
   regular(original)
-  if(data.programa!=='autodimiourgia'||data.banco!==currentVersion||data.sha256!==checksum(original))
+  if(data.programa!=='autodimiourgia'||![6,currentVersion].includes(data.banco)||data.sha256!==checksum(original))
     throw Error('Cópia alterada ou versão incompatível.')
-  verify(original)
+  verify(original,data.banco)
   mkdirSync(target,{recursive:true,mode:0o700})
   if(privateDir(target)!==target || readdirSync(target).length) throw Error('Destino alterado.')
   const program=join(target,'Autodimiourgia RPG')
@@ -127,7 +127,7 @@ export function restore(source:string,destination:string) {
   const file=join(root,name)
   copyFileSync(original,file,constants.COPYFILE_EXCL)
   if(checksum(file)!==data.sha256) throw Error('Erro ao copiar o banco.')
-  verify(file)
+  verify(file,data.banco)
   initialize(root)
   installRuntime(program)
   return {program,file,version}
