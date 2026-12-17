@@ -1,3 +1,4 @@
+import { Sessions } from './sessions.ts'
 import type { DatabaseSync } from 'node:sqlite'
 import { Lighthouse,skills,receipt } from './lighthouse.ts'
 import { narrate,usage } from './narrator.ts'
@@ -22,6 +23,7 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
   if(mode==='17') {
     id=await choose(db.prepare(`SELECT c.id,c.nome,f.turno FROM campanhas c JOIN farol f
       ON f.campanha=c.id WHERE f.turno<6 ORDER BY c.id`).all(),'Aventura')
+    console.log(new Sessions(db).summary(id))
     const run=game.state(id)
     if(apiKey && run.chamadas<run.teto) {
       explain()
@@ -47,7 +49,7 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
     id=game.create(a,b,limit)
   }
   console.log('Campanha',id,'· Cada herói age uma vez por cena, na ordem de entrada.')
-  console.log('Comandos · regras, ficha, diário, custo, local, pausa, voltar, sair. Use 17 para retomar depois.')
+  console.log('Comandos · regras, ficha, resumo, diário, custo, local, pausa, voltar, sair. Use 17 para retomar depois.')
   let shown=-1
   for(;;) {
     const s=game.state(id)
@@ -84,6 +86,7 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
       console.log('Romper as duas correntes facilita o resgate. O final depende do resgate e do total de sucessos.')
       continue
     }
+    if(command==='resumo') { console.log(new Sessions(db).summary(id)); continue }
     if(command==='custo') { spending(); continue }
     if(command==='local') { active=false; console.log('A narração local está ativa.'); continue }
     if(command==='ficha') { console.table(s.heroes); continue }

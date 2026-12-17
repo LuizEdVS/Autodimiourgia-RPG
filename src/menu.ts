@@ -1,3 +1,4 @@
+import { sessionMenu } from './sessions.ts'
 import { adventureMenu } from './adventureMenu.ts'
 import { createInterface } from 'node:readline'
 import { dirname } from 'node:path'
@@ -40,7 +41,7 @@ export async function menu(file:string) {
   }
   let campaign=0,actor=0
   try {
-    console.log('\nAUTODIMIOURGIA RPG   |   0.5.0-beta.2   |   Administração local')
+    console.log('\nAUTODIMIOURGIA RPG   |   0.6.0-beta.1   |   Administração local')
     console.log('Cada ação confirmada é salva automaticamente. Use dados fictícios em demonstrações.')
     for (;;) {
       try {
@@ -55,6 +56,7 @@ export async function menu(file:string) {
           console.log('4 Criar ficha       5 Selecionar ficha     6 Diário da mesa     7 Avançar sessão')
           console.log('13 NPCs e memórias · administração privada')
           console.log('14 Famílias e calendário · Ano',new Generations(db,campaign).clock().year)
+          console.log('19 Resumo, retomada e pendências')
           if (actor) {
             const sheet=game.sheet(campaign,actor)
             console.log('\n%s · Vida %s · Inventário: %s',sheet.nome,sheet.vida,
@@ -79,7 +81,8 @@ export async function menu(file:string) {
           console.log('Jogador cadastrado com ID',game.player(await ask('Apelido')))
         } else if (current) {
           const session=Number(current.sessao)
-          if(option==='13') await memoryMenu(db,campaign,ask,choose)
+          if(option==='19') await sessionMenu(db,campaign,ask,choose)
+          else if(option==='13') await memoryMenu(db,campaign,ask,choose)
           else if(option==='14') await familyMenu(db,campaign,ask,number,choose,dirname(file))
           else if(option==='4') {
             const player=await choose(game.players(),'Jogador')

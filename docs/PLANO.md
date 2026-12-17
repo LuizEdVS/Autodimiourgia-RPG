@@ -5,7 +5,7 @@
 3. **Concluída · Memória de NPCs**. Percepções registradas pelo operador, relatos seletivos, suspeitas e reações individuais. A demonstração com duas vilas usa regras locais.
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
 5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Duas pendências ficaram para depois.
-6. Retomada, histórico, cópias de segurança e migrações testadas.
+6. **Em desenvolvimento** · Resumo e retomada em 19, pendências privadas e ensaio da migração v6. Próxima parte · cópias automáticas e restauração.
 7. Bot e botões no Discord.
 8. Voz com consentimento e alternativa por texto.
 9. Troca de sistemas e histórias sem misturar mundos.

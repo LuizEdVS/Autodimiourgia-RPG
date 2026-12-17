@@ -2,7 +2,7 @@ import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
-import { upgrade } from './schema.ts'
+import { currentVersion,upgrade } from './schema.ts'
 
 export const app = realpathSync(fileURLToPath(new URL('../', import.meta.url)))
 
@@ -53,7 +53,7 @@ export function initialize(target: string, code = app) {
     try {
       const row = check.prepare("SELECT valor FROM metadados WHERE chave='aplicacao'").get()
       const version = check.prepare('PRAGMA user_version').get()?.user_version
-      if (row?.valor !== 'autodimiourgia' || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5))
+      if (row?.valor !== 'autodimiourgia' || typeof version!=='number' || version<1 || version>currentVersion)
         throw Error('Banco não reconhecido ou de outra versão.')
     } finally { check.close() }
   }

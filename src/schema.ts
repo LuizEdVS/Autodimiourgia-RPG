@@ -1,7 +1,6 @@
 import { schemaV5 } from './schemaV5.ts'
 import { DatabaseSync } from 'node:sqlite'
-import { join } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { checkDatabase,rehearse } from './migration.ts'
 import { schemaV4 } from './schemaV4.ts'
 
 export const schemaV2 = `
@@ -108,27 +107,34 @@ export function atomic<T>(db: DatabaseSync, run:()=>T):T {
   }
 }
 
+export const currentVersion=6
+
 export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
-  const version = () => db.prepare('PRAGMA user_version').get()?.user_version
-  const initial=version()
-  if (initial === 5) return
-  if (initial !== 1 && initial !== 2 && initial !== 3 && initial !== 4) throw Error('Versão incompatível.')
-  if (existing) {
-    const backup = join(directory,'backups','antes-v5-'+randomUUID()+'.db')
-    db.prepare('VACUUM INTO ?').run(backup)
-    const copy = new DatabaseSync(backup,{readOnly:true})
-    try {
-      if (copy.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok')
-        throw Error('Cópia de segurança inválida.')
-    } finally { copy.close() }
+  const version=(conn:DatabaseSync)=>Number(conn.prepare('PRAGMA user_version').get()?.user_version)
+  const initial=version(db)
+  if(initial===currentVersion) return
+  if(!Number.isInteger(initial)||initial<1||initial>currentVersion) throw Error('Versão incompatível.')
+  function migrate(conn:DatabaseSync) {
+    if(version(conn)!==initial) throw Error('Versão alterada durante a atualização.')
+    if(initial===1) conn.exec(schemaV2)
+    if(initial<=2) conn.exec(schemaV3)
+    if(initial<=3) conn.exec(schemaV4)
+    if(initial<=4) conn.exec(schemaV5)
+    conn.exec(`
+      CREATE TABLE pendencias (
+        id INTEGER PRIMARY KEY, campanha INTEGER NOT NULL, sessao INTEGER NOT NULL,
+        texto TEXT NOT NULL, resolvida INTEGER NOT NULL DEFAULT 0 CHECK(resolvida IN (0,1)),
+        FOREIGN KEY(campanha,sessao) REFERENCES sessoes(campanha,id)
+      ) STRICT;
+      PRAGMA user_version=6;
+    `)
   }
+  const compare=existing?rehearse(db,directory,currentVersion,migrate):undefined
   atomic(db,()=>{
-    if (version() === 5) return
-    if (version() !== initial) throw Error('Versão alterada durante a atualização.')
-    if (initial === 1) db.exec(schemaV2)
-    if (initial <= 2) db.exec(schemaV3)
-    if (initial <= 3) db.exec(schemaV4)
-    db.exec(schemaV5)
-    if (db.prepare('PRAGMA foreign_key_check').get()) throw Error('Falha de integridade.')
+    if(version(db)===currentVersion) return
+    compare?.(db)
+    migrate(db)
+    checkDatabase(db)
+    compare?.(db)
   })
 }
