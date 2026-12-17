@@ -18,24 +18,37 @@ function temp(t:TestContext) {
   t.after(()=>rmSync(root,{recursive:true,force:true}))
   return root
 }
+function temporaryDatabase(t:TestContext) {
+  const root=mkdtempSync(join(tmpdir(),'farol-'))
+  const connections:DatabaseSync[]=[]
+  t.after(()=>{
+    // No Windows, todas as conexões precisam ser fechadas antes de remover a pasta.
+    for(const db of connections) if(db.isOpen) db.close()
+    rmSync(root,{recursive:true,force:true})
+  })
+  const file=initialize(root).file
+  return function open() {
+    const db=new DatabaseSync(file)
+    connections.push(db)
+    return db
+  }
+}
 function setup(t:TestContext,die=()=>14,limit=0) {
-  const file=initialize(temp(t)).file
-  const db=new DatabaseSync(file)
-  t.after(()=>{if(db.isOpen) db.close()})
+  const open=temporaryDatabase(t)
+  const db=open()
   const table=new Lighthouse(db,die)
   const id=table.create('Lua','Vento',limit)
   const [a,b]=table.state(id).heroes
-  return {table,db,id,a:a.id,b:b.id,file}
+  return {table,db,id,a:a.id,b:b.id,open}
 }
 test('14 + 3 = 17, dois jogadores e uma única rolagem por pedido mesmo após reiniciar',t=>{
   let calls=0
-  const {table,id,a,b,db,file}=setup(t,()=>{calls++;return 14})
+  const {table,id,a,b,db,open}=setup(t,()=>{calls++;return 14})
   const key=table.request(id,a,'investigar')
   assert.equal(table.request(id,a,'investigar'),key)
   assert.equal(calls,0)
   db.close()
-  const reopened=new DatabaseSync(file)
-  t.after(()=>reopened.close())
+  const reopened=open()
   const play=new Lighthouse(reopened,()=>{calls++;return 14})
   const r=play.roll(id,a,key)
   assert.match(receipt(r.check),/14 \+ 3 = 17/)
@@ -178,15 +191,14 @@ test('o narrador recebe o total confirmado uma vez, sem perfil, nota, chave ou p
   assert.equal(table.state(id).history[1].dado,14)
 })
 test('limite persiste mesmo se a API cair e a mesa for reaberta',async t=>{
-  const {table,id,a,b,db,file}=setup(t,()=>15,1)
+  const {table,id,a,b,db,open}=setup(t,()=>15,1)
   let calls=0
   const fail=async()=>{calls++;throw Error('falha de rede')}
   const key=table.request(id,a,'agir')
   table.roll(id,a,key)
   await narrate(table,id,key,'teste',fail)
   db.close()
-  const opened=new DatabaseSync(file)
-  t.after(()=>opened.close())
+  const opened=open()
   const game=new Lighthouse(opened)
   const next=game.request(id,b,'convencer')
   game.roll(id,b,next)
@@ -206,8 +218,8 @@ test('sem ativação ou chave não há envio mesmo ao concluir a ação',async t
   assert.match(menu(temp(t),'18','0'),/OPENAI_API_KEY ausente/)
 })
 test('opção 18 com provedor simulado joga as três cenas e interrompe envios no limite',async t=>{
-  const db=new DatabaseSync(initialize(temp(t)).file)
-  t.after(()=>db.close())
+  const open=temporaryDatabase(t)
+  const db=open()
   const original=process.env.OPENAI_API_KEY
   const requests:string[]=[]
   t.mock.method(globalThis,'fetch',async(_url:string,options:RequestInit)=>{
