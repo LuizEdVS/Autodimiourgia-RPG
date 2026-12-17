@@ -7,10 +7,10 @@
 5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Falta validar o provedor de IA real.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
 7. **Em desenvolvimento** · [Bot do Discord](DISCORD.md) com comandos, botões por pedido, vínculo de fichas e canais opcionais. Falta uma partida em servidor real.
-8. Voz com consentimento e alternativa por texto.
+8. Voz com consentimento, controle de custos de áudio e alternativa por texto.
 9. Troca de sistemas e histórias sem misturar mundos.
 10. Relações, reputação, economia e passagem do tempo.
-11. Interface visual, dados 3D e criação de sistemas.
+11. Interface visual, painel financeiro, dados 3D e criação de sistemas.
 12. Evolução por módulos e compatibilidade entre versões.
 
 ## Antes de cada atualização
@@ -25,6 +25,7 @@ A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5
 
 ## Etapa 05 · Para revisar depois
 
+- [ ] **Otimizador de custos (função 30).** Antes do primeiro teste pago, simular limites em reais por sessão, campanha e agente. Avisar quando o saldo estiver baixo. Se a próxima chamada puder ultrapassar qualquer limite, bloqueá-la e oferecer a continuação local. Manter os totais ao reiniciar.
 - [ ] **Validar a API real da OpenAI.** Jogar uma sessão com limite autorizado, conferir se a narração respeita as rolagens e comparar o consumo estimado com o painel do provedor.
 - [x] **Interpretar ações livres no Farol.** A primeira versão reconhece verbos em português, pede esclarecimento em caso de ambiguidade e espera o jogador rolar. A interpretação é limitada às três perícias do Farol.
 
@@ -35,7 +36,7 @@ A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5
 - [x] Recuperar uma instalação em outra pasta sem depender do banco original. Conferir relações, ficha, inventário, pendências, notas e a reação de Rosa à carta.
 - [x] Recusar cópia alterada, destino ocupado e pasta do Git.
 
-O teste de restauração usa dados fictícios em Linux. O iniciador específico do Windows ainda precisa ser conferido nessa plataforma. A validação paga da etapa 05 permanece pendente.
+O teste de restauração usa dados fictícios em Linux. O iniciador foi validado no Windows na etapa 07. A validação paga da etapa 05 permanece pendente.
 
 ## Etapa 07 · Prévia 0.7.0-beta.2
 
@@ -44,6 +45,15 @@ O teste de restauração usa dados fictícios em Linux. O iniciador específico 
 - [x] Verificar isolamento da ficha e de notas, narração, histórico e envio explícito de falas.
 - [x] Testar reconexão do Gateway e perda de resposta. Exercitar HTTP e WebSocket em rede local.
 - [ ] Executar o roteiro do guia do Discord em um servidor autorizado com duas contas reais.
-- [ ] Confirmar a execução dos testes do iniciador do Windows no GitHub Actions ou em um PC Windows.
+- [x] Confirmar a execução do iniciador no Windows pelo GitHub Actions. Após corrigir a limpeza dos bancos temporários, passaram 89 testes no Windows e 88 no Linux (um exclusivo do Windows).
 
 A integração não requer a API paga da OpenAI. O teste com o provedor real permanece adiado por custo.
+
+## Etapa 08 · Voz e transcrição
+
+- [ ] **Áudio e orçamento.** Se a mesa usar serviços pagos de voz, incluir transcrição e narração nos mesmos limites. Testar com minutos simulados e manter a opção por texto quando acabar o orçamento.
+
+## Etapa 11 · Painel financeiro do RPG
+
+- [ ] Criar um painel privado dentro do RPG para consultar os gastos e ajustar os limites por sessão, campanha e agente. Exibir o valor estimado em reais, o saldo de cada limite, a cotação usada e sua data. Separar estimativas de cobranças confirmadas.
+- [ ] **Teste do painel** · Simular duas campanhas e dois agentes. Com R$ 10 de limite por sessão e R$ 9 já usados, bloquear uma chamada estimada em R$ 2 antes do envio. Conferir que a mesa segue localmente. Após reiniciar, verificar os saldos e garantir que uma chamada apareça uma única vez no total da campanha.
