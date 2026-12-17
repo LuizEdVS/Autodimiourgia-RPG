@@ -8,7 +8,7 @@ Uma aventura para duas pessoas no mesmo terminal. Vocês alternam seis ações n
 2. Digite dois nomes fictícios diferentes. Cada aventura cria uma campanha, dois perfis e duas fichas com três pontos de vida. As campanhas anteriores permanecem separadas.
 3. Na vez do guia, digite `1 Procuro marcas de sal perto dos degraus`. A mesa pede um teste de investigação. Você também pode escrever somente `1` para usar a ação sugerida.
 4. Digite **rolar**. Se o d20 cair em 14, a mesa soma o bônus de 3 e registra 17. Contra dificuldade 12, é sucesso. A próxima pessoa decide o que fazer.
-5. Em qualquer turno, use `ficha` para conferir a dupla ou `regras` para rever os cálculos. Escolha a manobra pelo número. O texto opcional dá detalhes à narração, sem alterar a perícia ou o resultado.
+5. Em qualquer turno, use `ficha` para conferir a dupla ou `regras` para rever os cálculos. Você também pode escrever apenas “Examino a água”. O programa procura verbos da ação e sugere a perícia antes da rolagem. Se houver dúvida, ele pede uma escolha. O número explícito tem prioridade.
 
 | Ordem | Papel | 1 · Investigar | 2 · Agir | 3 · Convencer |
 |---|---|---:|---:|---:|
@@ -21,6 +21,7 @@ O programa sorteia um inteiro de 1 a 20 e soma a perícia da ficha. Empatar com 
 
 | Comando | Efeito |
 |---|---|
+| `corrigir` | Descarta somente um pedido ainda sem rolagem, para escolher outra ação. |
 | `pausa` | Suspende a aventura. O terminal ignora tudo exceto `voltar` e `sair`. O texto digitado pode ficar visível no terminal. |
 | `voltar` | Retoma o mesmo turno após a pausa. |
 | `sair` | Volta ao menu. Use **17** e o ID da partida para continuar. Uma partida pausada permanece pausada. |
@@ -66,4 +67,4 @@ Escolha **18** e defina de 1 a 6 tentativas. Zero cancela. Cada tentativa reserv
 
 ## O que foi validado
 
-Os testes automatizados exercitam as três cenas, os três finais, a reabertura, a repetição de pedidos, a pausa, a queda de rede e o limite de uso com respostas simuladas. Falta validar a qualidade das falas e a cobrança com uma conta real. Discord, voz, sistemas completos de regras e interpretação livre de ações ficam para outras entregas.
+Os testes automatizados exercitam as três cenas, os três finais, a reabertura, a repetição de pedidos, a pausa, a queda de rede e o limite de uso com respostas simuladas. Falta validar a qualidade das falas e a cobrança com uma conta real. Discord, voz, sistemas completos de regras e interpretação aberta de qualquer ação ficam para outras entregas.

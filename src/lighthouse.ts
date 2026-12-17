@@ -131,6 +131,13 @@ export class Lighthouse {
       return key
     })
   }
+  cancel(id:number,actor:number,key:string) {
+    return atomic(this.db,()=>{
+      const s=this.state(id)
+      if(s.pausa||s.hero.id!==actor||s.pending?.pedido!==key) throw Error('Pedido indisponível.')
+      this.db.prepare('DELETE FROM testes_farol WHERE campanha=? AND pedido=? AND dado IS NULL').run(id,key)
+    })
+  }
   roll(id:number,actor:number,key:string) {
     return atomic(this.db,()=>{
       const s=this.state(id)

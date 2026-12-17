@@ -4,7 +4,7 @@
 2. **Concluída · Persistência**. Perfis, versões de regras, fichas de vida e inventário, cenas, sessões, temporadas, notas e eventos com chave por campanha.
 3. **Concluída · Memória de NPCs**. Percepções registradas pelo operador, relatos seletivos, suspeitas e reações individuais. A demonstração com duas vilas usa regras locais.
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
-5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Duas pendências ficaram para depois.
+5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Falta validar o provedor de IA real.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
 7. Bot e botões no Discord.
 8. Voz com consentimento e alternativa por texto.
@@ -26,7 +26,7 @@ A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5
 ## Etapa 05 · Para revisar depois
 
 - [ ] **Validar a API real da OpenAI.** Jogar uma sessão com limite autorizado, conferir se a narração respeita as rolagens e comparar o consumo estimado com o painel do provedor.
-- [ ] **Interpretar ações livres.** Permitir que o jogador descreva uma ação sem escolher um número. O mestre deve sugerir a perícia adequada, pedir esclarecimento em caso de dúvida e aguardar o jogador acionar a rolagem.
+- [x] **Interpretar ações livres no Farol.** A primeira versão reconhece verbos em português, pede esclarecimento em caso de ambiguidade e espera o jogador rolar. A interpretação é limitada às três perícias do Farol.
 
 ## Etapa 06 · Verificação da versão 0.6.0
 
@@ -35,4 +35,4 @@ A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5
 - [x] Recuperar uma instalação em outra pasta sem depender do banco original. Conferir relações, ficha, inventário, pendências, notas e a reação de Rosa à carta.
 - [x] Recusar cópia alterada, destino ocupado e pasta do Git.
 
-O teste de restauração usa dados fictícios em Linux. O iniciador específico do Windows ainda precisa ser conferido nessa plataforma. As pendências da etapa 05 continuam abertas.
+O teste de restauração usa dados fictícios em Linux. O iniciador específico do Windows ainda precisa ser conferido nessa plataforma. A validação paga da etapa 05 permanece pendente.

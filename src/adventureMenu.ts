@@ -1,3 +1,4 @@
+import { clarify,interpret } from './actions.ts'
 import { Sessions } from './sessions.ts'
 import type { DatabaseSync } from 'node:sqlite'
 import { Lighthouse,skills,receipt } from './lighthouse.ts'
@@ -66,11 +67,11 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
     if(s.pausa) console.log('Em pausa. Somente voltar e sair têm efeito.')
     else if(s.pending) {
       const p=s.pending
-      console.log('%s · %s\nTeste de %s · d20 + %d contra %d. Digite rolar.',hero.nome,p.acao,p.pericia,p.bonus,p.dificuldade)
+      console.log('%s · %s\nTeste de %s · d20 + %d contra %d. Digite rolar ou corrigir.',hero.nome,p.acao,p.pericia,p.bonus,p.dificuldade)
     } else {
       console.log('\nVez de %s · Vida %d · Dificuldade %d',hero.nome,hero.vida,s.difficulty)
       skills.forEach((k,i)=>console.log('%d · %s  (%s +%d)',i+1,s.scene.options[i],k,hero[k]))
-      console.log('Escolha 1, 2 ou 3. Você pode acrescentar uma descrição depois do número.')
+      console.log('Descreva uma ação ou escolha 1, 2 ou 3. Exemplo · Examino as pistas.')
     }
     const line=await ask(s.pausa?'Pausa':s.pending?'Dado':'Ação')
     const command=line.toLowerCase()
@@ -91,6 +92,10 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
     if(command==='local') { active=false; console.log('A narração local está ativa.'); continue }
     if(command==='ficha') { console.table(s.heroes); continue }
     if(command==='diário'||command==='diario') { console.table(game.game.journal(id)); continue }
+    if(command==='corrigir' && s.pending) {
+      game.cancel(id,hero.id,s.pending.pedido)
+      continue
+    }
     if(command==='rolar' && s.pending) {
       const {check,repeated}=game.roll(id,hero.id,s.pending.pedido)
       console.log('\n'+receipt(check)+'\n'+check.efeito)
@@ -106,9 +111,9 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
       }
       continue
     }
-    const choice=/^([123])(?:\s+(.+))?$/.exec(line)
-    if(choice && !s.pending) {
-      game.request(id,hero.id,skills[Number(choice[1])-1],choice[2])
-    } else console.log('Comando indisponível. Nenhuma ação registrada.')
+    const choice=interpret(line)
+    if(s.pending) console.log('Teste já solicitado. Digite rolar para confirmar.')
+    else if(choice) game.request(id,hero.id,choice.skill,choice.description)
+    else console.log(clarify)
   }
 }

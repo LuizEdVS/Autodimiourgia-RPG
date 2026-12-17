@@ -1,3 +1,4 @@
+import { interpret } from '../src/actions.ts'
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -228,4 +229,37 @@ test('opção 18 com provedor simulado joga as três cenas e interrompe envios n
   assert.match(output.join(' '),/Limite da sessão alcançado/)
   assert.equal(new Campaigns(db).journal(1).length,6)
   assert.equal(new Lighthouse(db).state(1).turno,6)
+})
+
+test('texto livre escolhe a perícia sem rolar e pede clareza quando há mais de uma intenção',t=>{
+  for(const [line,skill] of [
+    ['Eu examino as marcas da maré','investigar'],['Vou ler os símbolos.','investigar'],
+    ['Lanço a corda!','agir'],['Tento girar a manivela','agir'],
+    ['Peço ajuda à Iara','convencer'],['Quero convencer o vigia','convencer'],
+    ['3 Eu examino o vigia','convencer']
+  ]) assert.equal(interpret(line)?.skill,skill)
+  for(const line of ['Não ataco','Olho e corto a corrente','Espero','', 'a'.repeat(241)])
+    assert.equal(interpret(line),undefined)
+  const root=temp(t)
+  const output=menu(root,'16','Guia','Piloto','Escuto e grito','Examino a água','sair','0')
+  assert.match(output,/intenção principal/)
+  const db=new DatabaseSync(initialize(root).file)
+  try {
+    const run=new Lighthouse(db).state(1)
+    assert.equal(run.turno,0)
+    assert.equal(run.pending.pericia,'investigar')
+    assert.equal(run.pending.dado,null)
+  } finally {db.close()}
+})
+
+test('corrigir descarta o pedido antigo e nunca apaga um resultado',t=>{
+  const {table,id,a,b}=setup(t)
+  const key=table.request(id,a,'agir')
+  assert.throws(()=>table.cancel(id,b,key))
+  table.cancel(id,a,key)
+  const next=table.request(id,a,'investigar')
+  assert.throws(()=>table.roll(id,a,key))
+  table.roll(id,a,next)
+  assert.throws(()=>table.cancel(id,a,next))
+  assert.equal(table.game.journal(id).length,1)
 })

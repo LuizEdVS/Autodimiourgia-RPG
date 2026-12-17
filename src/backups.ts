@@ -92,7 +92,7 @@ function installRuntime(target:string) {
   mkdirSync(join(target,'src'),{mode:0o700})
   writeFileSync(join(target,'.restaurada.local.json'),'{}',{flag:'wx'})
   const sources=[
-    'adventureMenu','backups','campaigns','cli','familyMenu','familyPage','generations','legacyDemo',
+    'actions','adventureMenu','backups','campaigns','cli','familyMenu','familyPage','generations','legacyDemo',
     'lighthouse','memories','memoryDemo','memoryMenu','menu','migration','narrator','schema','schemaV4',
     'schemaV5','sessions','storage','vila'
   ].map(n=>n+'.ts')
