@@ -1,3 +1,4 @@
+import { configure } from '../src/budget.ts'
 import { interpret } from '../src/actions.ts'
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
@@ -38,6 +39,7 @@ function setup(t:TestContext,die=()=>14,limit=0) {
   const db=open()
   const table=new Lighthouse(db,die)
   const id=table.create('Lua','Vento',limit)
+  if(limit) configure(db,id,{exchange:550,campaign:100,session:100,agents:{mestre:100},simulation:false})
   const [a,b]=table.state(id).heroes
   return {table,db,id,a:a.id,b:b.id,open}
 }
@@ -108,11 +110,11 @@ test('erro na gravação desfaz o evento, preserva o pedido e não avança turno
   assert.equal(table.state(id).turno,0)
   assert.equal(table.state(id).pending.pedido,key)
 })
-test('v4 para v7 preserva campanha e ficha e guarda uma cópia anterior íntegra',t=>{
+test('v4 para v8 preserva campanha e ficha e guarda uma cópia anterior íntegra',t=>{
   const dir=temp(t)
   const file=initialize(dir).file
   const db=new DatabaseSync(file)
-  db.exec('DROP TABLE interacoes_discord; DROP TABLE mesas_discord; DROP TABLE pendencias; DROP TABLE testes_farol; DROP TABLE equipe; DROP TABLE farol; PRAGMA user_version=4')
+  db.exec('DROP TABLE reservas; DROP TABLE limites_agentes; DROP TABLE orcamentos; DROP TABLE interacoes_discord; DROP TABLE mesas_discord; DROP TABLE pendencias; DROP TABLE testes_farol; DROP TABLE equipe; DROP TABLE farol; PRAGMA user_version=4')
   const game=new Campaigns(db)
   const c=game.create('Vale','Mundo','Outro sistema','1')
   const hero=game.character(c,game.player('Brisa'),'Foz',19)
@@ -121,7 +123,7 @@ test('v4 para v7 preserva campanha e ficha e guarda uma cópia anterior íntegra
   initialize(dir)
   const files=readdirSync(join(dir,'backups'))
   assert.equal(files.length,1)
-  for(const [path,v] of [[file,7],[join(dir,'backups',files[0]),4]] as const){
+  for(const [path,v] of [[file,8],[join(dir,'backups',files[0]),4]] as const){
     const copy=new DatabaseSync(path,{readOnly:true})
     try {
       assert.equal(copy.prepare('PRAGMA user_version').get()?.user_version,v)
@@ -228,7 +230,7 @@ test('opção 18 com provedor simulado joga as três cenas e interrompe envios n
   })
   const output:string[]=[]
   t.mock.method(console,'log',(...args:unknown[])=>output.push(args.join(' ')))
-  const lines=['2','Guia','Piloto','1','pausa','intervalo','voltar','rolar','2','rolar',...Array(4).fill(['3','rolar']).flat()]
+  const lines=['2','5,50','1','1','1','Guia','Piloto','1','pausa','intervalo','voltar','rolar','2','rolar',...Array(4).fill(['3','rolar']).flat()]
   try {
     process.env.OPENAI_API_KEY='simulada'
     await adventureMenu(db,async()=>lines.shift()!,async()=>1,'18')

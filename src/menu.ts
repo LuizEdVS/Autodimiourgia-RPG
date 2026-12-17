@@ -44,7 +44,7 @@ export async function menu(file:string) {
   }
   let campaign=0,actor=0
   try {
-    console.log('\nAUTODIMIOURGIA RPG   |   0.7.0-beta.2   |   Administração local')
+    console.log('\nAUTODIMIOURGIA RPG   |   0.7.0-beta.3   |   Administração local')
     console.log('Cada ação confirmada é salva automaticamente. Use dados fictícios em demonstrações.')
     for (;;) {
       try {
@@ -52,6 +52,7 @@ export async function menu(file:string) {
         console.log('15 Demonstração isolada · Duas vilas, trinta anos depois')
         console.log('16 Jogar O Farol das Marés   17 Retomar aventura   18 Nova com IA (opcional)')
         console.log('20 Criar cópia de segurança   21 Restaurar em outra pasta   22 Simular Discord')
+        console.log('23 Simular mestre e orçamento em reais · sem API')
         const current=campaign?game.scene(campaign):undefined
         if (current) {
           const name=game.list().find(c=>c.id===campaign)?.nome
@@ -81,7 +82,7 @@ export async function menu(file:string) {
           console.log('A mesa atual continua no banco de origem.')
           continue
         }
-        if (['16','17','18'].includes(option)) {
+        if (['16','17','18','23'].includes(option)) {
           await adventureMenu(db,read,choose,option)
           save()
           continue

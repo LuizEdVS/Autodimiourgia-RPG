@@ -50,7 +50,7 @@ function verify(file:string,expected=currentVersion) {
     checkDatabase(db)
     for(const table of ['jogadores','sistemas','universos','campanhas','temporadas','sessoes','fichas','itens',
       'eventos','cenas','npcs','lembrancas','pessoas','vinculos','nascimentos','encontros','farol','equipe',
-      'testes_farol','pendencias',...(expected>=7?['mesas_discord','interacoes_discord']:[])]) {
+      'testes_farol','pendencias',...(expected>=8?['orcamentos','limites_agentes','reservas']:[]),...(expected>=7?['mesas_discord','interacoes_discord']:[])]) {
       if(!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?").get(table))
         throw Error('Estrutura incompleta na cópia.')
     }
@@ -92,9 +92,9 @@ function installRuntime(target:string) {
   mkdirSync(join(target,'src'),{mode:0o700})
   writeFileSync(join(target,'.restaurada.local.json'),'{}',{flag:'wx'})
   const sources=[
-    'actions','adventureMenu','backups','campaigns','cli','discord','discordApi','discordDemo','discordGateway','discordTable','familyMenu','familyPage','generations','legacyDemo',
+    'actions','adventureMenu','backups','budget','campaigns','cli','discord','discordApi','discordDemo','discordGateway','discordTable','familyMenu','familyPage','generations','legacyDemo',
     'lighthouse','memories','memoryDemo','memoryMenu','menu','migration','narrator','schema','schemaV4',
-    'schemaV5','schemaV7','sessions','storage','vila'
+    'schemaV5','schemaV7','schemaV8','sessions','storage','vila'
   ].map(n=>n+'.ts')
   for(const path of ['INICIAR.cmd','package.json','.gitignore',...sources.map(n=>join('src',n))]) {
     const origin=join(app,path)
@@ -116,7 +116,7 @@ export function restore(source:string,destination:string) {
   const data=JSON.parse(readFileSync(info,'utf8'))
   const original=join(dir,name)
   regular(original)
-  if(data.programa!=='autodimiourgia'||![6,currentVersion].includes(data.banco)||data.sha256!==checksum(original))
+  if(data.programa!=='autodimiourgia'||![6,7,currentVersion].includes(data.banco)||data.sha256!==checksum(original))
     throw Error('Cópia alterada ou versão incompatível.')
   verify(original,data.banco)
   mkdirSync(target,{recursive:true,mode:0o700})

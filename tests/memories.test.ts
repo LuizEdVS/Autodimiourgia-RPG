@@ -151,7 +151,7 @@ test('o relato guarda o lugar e o dia em que foi ouvido',t=>{
   assert.equal(m.perspective(lia)[0].data,'Dia 10')
   assert.equal(m.perspective(lia)[0].local,'Vale')
 })
-test('v2 para v7 preserva cenas e inventário, mantém cópia v2 e reabre uma memória',t=>{
+test('v2 para v8 preserva cenas e inventário, mantém cópia v2 e reabre uma memória',t=>{
   const root=directory(t)
   const path=join(root,'autodimiourgia.db')
   const old=new DatabaseSync(path)
@@ -174,7 +174,7 @@ test('v2 para v7 preserva cenas e inventário, mantém cópia v2 e reabre uma me
     assert.equal(new Campaigns(next).sheet(id,actor).itens[0].nome,'Pedra')
     assert.equal(new Campaigns(next).scene(id).descricao,'Chuva')
     assert.equal(new Memories(next,id).perspective(npc)[0].pista,'capa azul')
-    assert.equal(next.prepare('PRAGMA user_version').get()?.user_version,7)
+    assert.equal(next.prepare('PRAGMA user_version').get()?.user_version,8)
     assert.equal(readdirSync(back).length,1)
   } finally { next.close() }
   const previous=new DatabaseSync(join(back,readdirSync(back)[0]),{readOnly:true})

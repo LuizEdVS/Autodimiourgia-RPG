@@ -197,7 +197,7 @@ test('erro no segundo nascimento desfaz o salto completo',t=>{
   db.exec('DROP TRIGGER simular_falha')
   assert.equal(g.advanceTo(8).length,2)
 })
-test('v3 para v7 mantém pessoas homônimas, eventos e lembranças ao reiniciar',t=>{
+test('v3 para v8 mantém pessoas homônimas, eventos e lembranças ao reiniciar',t=>{
   const dir=temp(t),file=join(dir,'autodimiourgia.db')
   const old=new DatabaseSync(file)
   old.exec("CREATE TABLE metadados(chave TEXT PRIMARY KEY,valor TEXT); INSERT INTO metadados VALUES('aplicacao','autodimiourgia');")
@@ -223,7 +223,7 @@ test('v3 para v7 mantém pessoas homônimas, eventos e lembranças ao reiniciar'
     const gen=new Generations(next,id)
     assert.equal(gen.clock().year,30)
     assert.equal(gen.people().length,3)
-    assert.equal(next.prepare('PRAGMA user_version').get()?.user_version,7)
+    assert.equal(next.prepare('PRAGMA user_version').get()?.user_version,8)
     assert.equal(readdirSync(join(dir,'backups')).length,1)
     assert.deepEqual(next.prepare('PRAGMA foreign_key_check').all(),[])
   } finally { next.close() }

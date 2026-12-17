@@ -1,3 +1,4 @@
+import { schemaV8 } from './schemaV8.ts'
 import { schemaV7 } from './schemaV7.ts'
 import { schemaV5 } from './schemaV5.ts'
 import { DatabaseSync } from 'node:sqlite'
@@ -108,7 +109,7 @@ export function atomic<T>(db: DatabaseSync, run:()=>T):T {
   }
 }
 
-export const currentVersion=7
+export const currentVersion=8
 
 export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
   const version=(conn:DatabaseSync)=>Number(conn.prepare('PRAGMA user_version').get()?.user_version)
@@ -129,7 +130,8 @@ export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
       ) STRICT;
       PRAGMA user_version=6;
     `)
-    conn.exec(schemaV7)
+    if(initial<=6) conn.exec(schemaV7)
+    conn.exec(schemaV8)
   }
   const compare=existing?rehearse(db,directory,currentVersion,migrate):undefined
   atomic(db,()=>{

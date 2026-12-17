@@ -159,12 +159,12 @@ test('falha ao criar uma cópia não apaga o histórico nem publica um pacote in
   assert.deepEqual(readdirSync(join(data,'backups')),[])
 })
 
-test('a versão 7 restaura e migra um pacote da versão 6 preservando o original',t=>{
+test('a versão 8 restaura e migra um pacote da versão 6 preservando o original',t=>{
   const {file,db,destination,data}=setup(t)
   const sessions=new Sessions(db)
   const id=sessions.game.create('Antiga','Vila','Livre','1')
   sessions.add(id,'Resolver a ponte')
-  db.exec('DROP TABLE interacoes_discord; DROP TABLE mesas_discord; PRAGMA user_version=6')
+  db.exec('DROP TABLE reservas; DROP TABLE limites_agentes; DROP TABLE orcamentos; DROP TABLE interacoes_discord; DROP TABLE mesas_discord; PRAGMA user_version=6')
   const folder=join(data,'backups','mesa-anterior')
   mkdirSync(folder)
   const copy=join(folder,basename(file))
@@ -175,7 +175,7 @@ test('a versão 7 restaura e migra um pacote da versão 6 preservando o original
   }))
   const after=new DatabaseSync(restore(folder,destination).file)
   try {
-    assert.equal(after.prepare('PRAGMA user_version').get()?.user_version,7)
+    assert.equal(after.prepare('PRAGMA user_version').get()?.user_version,8)
     assert.equal(new Sessions(after).pending(id)[0].texto,'Resolver a ponte')
     assert.deepEqual(readFileSync(copy),bytes)
   } finally {after.close()}
