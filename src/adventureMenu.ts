@@ -45,7 +45,7 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
     if(active && (u.attempts>=u.limit || plan.available<plan.attempt)) {
       active=false
       const blocked=plan.scopes.filter(s=>s.remaining<plan.attempt).map(s=>s.name)
-      console.log((u.attempts>=u.limit?'Limite da sessão alcançado.':'Próxima chamada bloqueada · '+blocked.join(', '))+
+      console.log((u.attempts>=u.limit?'Limite da sessão alcançado.':'Próxima chamada bloqueada · '+blocked.join(', ')+'.')+
         ' A mesa continua no modo local.')
     }
   }

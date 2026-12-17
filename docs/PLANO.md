@@ -5,7 +5,7 @@
 3. **Concluída · Memória de NPCs**. Percepções registradas pelo operador, relatos seletivos, suspeitas e reações individuais. A demonstração com duas vilas usa regras locais.
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
 5. [O Farol das Marés](FAROL.md) em dupla.
-   - **5A · Em desenvolvimento** · Aventura local, simulação de IA e limites de consumo.
+   - **5A · Concluída** · Aventura local, simulação de IA e limites de consumo.
    - **5B · Adiada** · Validação da narração e da cobrança com a API real, somente após autorização.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
 7. **Em desenvolvimento** · [Bot do Discord](DISCORD.md) com comandos, botões por pedido, vínculo de fichas e canais opcionais. Falta uma partida em servidor real.
@@ -23,9 +23,9 @@ Revisar contribuições, privacidade e testes numa cópia limpa. A escolha da li
 
 Permitir que dois jogadores completem uma cena por texto com o mestre de IA. O jogador aciona a rolagem. Com dado de teste 14 e bônus 3, a narração usa o resultado 17. Repetir o pedido não sorteia novamente. Durante a pausa, conversas externas não viram ações.
 
-A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5 preserva dados anteriores e cria uma cópia antes da migração.
+A versão 0.7.0-beta.3 passou nos testes com respostas simuladas. A opção **23** permite [reproduzir o bloqueio sem usar a API](FAROL.md#simulação-do-orçamento). O banco v8 mantém reservas e limites após reiniciar ou restaurar a cópia.
 
-- [ ] **Otimizador de custos (função 30).** Antes do primeiro teste pago, simular limites em reais por sessão, campanha e agente. Avisar quando o saldo estiver baixo. Se a próxima chamada puder ultrapassar qualquer limite, bloqueá-la e oferecer a continuação local. Manter os totais ao reiniciar.
+- [x] **Otimizador de custos (função 30).** Antes do primeiro teste pago, simular limites em reais por sessão, campanha e agente. Avisar quando o saldo estiver baixo. Se a próxima chamada puder ultrapassar qualquer limite, bloqueá-la e oferecer a continuação local. Manter os totais ao reiniciar.
 - [x] **Interpretar ações livres no Farol.** A primeira versão reconhece verbos em português, pede esclarecimento em caso de ambiguidade e espera o jogador rolar. A interpretação é limitada às três perícias do Farol.
 
 ## Etapa 5B · Validação paga adiada
@@ -39,9 +39,9 @@ A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5
 - [x] Recuperar uma instalação em outra pasta sem depender do banco original. Conferir relações, ficha, inventário, pendências, notas e a reação de Rosa à carta.
 - [x] Recusar cópia alterada, destino ocupado e pasta do Git.
 
-O teste de restauração usa dados fictícios em Linux. O iniciador foi validado no Windows na etapa 07. A validação paga da etapa 05 permanece pendente.
+O teste de restauração usa dados fictícios em Linux. O iniciador foi validado no Windows na etapa 07. A validação paga da etapa 5B permanece pendente.
 
-## Etapa 07 · Prévia 0.7.0-beta.2
+## Etapa 07 · Discord em validação
 
 - [x] Simular duas contas, bloquear mensagens diretas e validar autor, campanha, sessão e pedido.
 - [x] Rejeitar respostas atrasadas, cliques repetidos e tentativas de terceiros. Testar pausa e reinício.

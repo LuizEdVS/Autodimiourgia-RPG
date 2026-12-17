@@ -1,10 +1,14 @@
 # Autodimiourgia RPG
 
-**v0.7.0-beta.2 · Etapa 07 em desenvolvimento · Mesa local em português**
+**v0.7.0-beta.3 · 5A concluída · 5B adiada · Discord em validação · Mesa local em português**
 
 O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 
 [Baixar o código](https://github.com/LuizEdVS/Autodimiourgia-RPG/archive/refs/heads/main.zip) · [Guia da aventura](docs/FAROL.md) · [Plano de desenvolvimento](docs/PLANO.md) · [Como contribuir](CONTRIBUTING.md)
+
+## Simular o orçamento sem gastar
+
+Abra **INICIAR.cmd** e escolha **23**. A dupla joga uma aventura com narração simulada. O comando `custo` mostra estimativas e reservas por sessão, campanha e agente. O jogo passa para a narração local quando faltar saldo. A simulação nunca acessa a API, mesmo com uma chave no computador. [Veja o teste de duas tentativas](docs/FAROL.md#simulação-do-orçamento).
 
 ## Discord em teste
 
@@ -18,7 +22,7 @@ Abra **INICIAR.cmd**, escolha **16** e dê dois nomes fictícios. Na sua vez, es
 |---|---|
 | **16** | Começa O Farol das Marés com narração local, sem chave ou conexão. |
 | **17** | Retoma uma partida salva, inclusive com teste pendente. |
-| **18** | Cria uma partida com narração por IA após configurar uma chave própria e escolher o limite. A API pode gerar cobrança. [Veja o que é enviado e como configurar](docs/FAROL.md#narração-opcional-da-openai). |
+| **18** | Cria uma partida com narração por IA após configurar uma chave própria e definir os limites. A API pode gerar cobrança. [Veja o que é enviado e como configurar](docs/FAROL.md#narração-opcional-da-openai). |
 
 Use `pausa` para conversar fora do jogo, `voltar` para continuar e `sair` para retornar ao menu. A opção **15** continua disponível para experimentar as duas vilas e a memória dos descendentes.
 
@@ -105,7 +109,7 @@ Para transmitir um relato, use **13 → 3** enquanto ambos os NPCs estão vivos.
 
 A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `autodimiourgia.db` e as cópias de migração. Para indicar outro local, defina a variável de ambiente `AUTODIMIOURGIA_DATA_DIR` com um caminho absoluto externo ao Git. A mudança de pasta não transfere o banco. O programa não lê arquivos .env automaticamente.
 
-- A migração de bancos v1 a v6 para v7 ensaia as mudanças numa cópia e compara os dados em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
+- A migração de bancos v1 a v7 para v8 ensaia as mudanças numa cópia e compara os dados em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
 - As árvores HTML ficam em **RPG IA** e contêm nomes e vínculos da família escolhida. Trate os arquivos como privados.
 - O diário público da campanha só exibe eventos da mesa. O operador local tem acesso às notas privadas. Não há contas autenticadas nem criptografia do banco pelo programa.
 - Cada ação confirmada grava evento e alterações juntos. Reprocessar a mesma chave não reaplica o efeito. Digitar a ação novamente no menu cria outra chave.
@@ -115,13 +119,13 @@ A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `au
 
 ~~~sh
 node src/cli.ts vila
-node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts tests/discord.test.ts tests/discordNetwork.test.ts
+node --test tests/base.test.ts tests/budget.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts tests/discord.test.ts tests/discordNetwork.test.ts
 ~~~
 
 A primeira linha compara duas vilas temporárias em memória. A segunda requer Git e exercita isolamento, privacidade, inventário, recuperação, migração e uso pelo terminal. Em ambientes sem permissão para criar junções, o teste sinaliza que simulou a resolução do caminho.
 
 ## Próxima entrega
 
-A integração com a IA foi testada com respostas simuladas. A etapa 05 aguarda uma partida de validação com o serviço real. A etapa 06 foi validada em Linux com dados fictícios. Na etapa 07, o bot já responde nos testes locais. A próxima verificação é uma partida com duas contas em um servidor de teste.
+A integração com a IA foi testada com respostas simuladas. A etapa 5A foi concluída. A validação com o serviço real ficou para a 5B. A etapa 06 foi validada em Linux com dados fictícios. Na etapa 07, o bot já responde nos testes locais. A próxima verificação é uma partida com duas contas em um servidor de teste.
 
 Projeto de **LuizEdVS**, desenvolvido com apoio de IA. Sugestões e relatos reproduzíveis são bem-vindos nas [issues](https://github.com/LuizEdVS/Autodimiourgia-RPG/issues).
