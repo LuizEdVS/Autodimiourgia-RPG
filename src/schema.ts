@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
-const schema = `
+export const schemaV2 = `
 CREATE TABLE jogadores (
   id INTEGER PRIMARY KEY, nome TEXT NOT NULL
 ) STRICT;
@@ -60,6 +60,38 @@ CREATE TABLE cenas (
 PRAGMA user_version = 2;
 `
 
+const schemaV3 = `
+CREATE TABLE npcs (
+  id INTEGER PRIMARY KEY, campanha INTEGER NOT NULL REFERENCES campanhas,
+  nome TEXT NOT NULL, UNIQUE(campanha,id)
+) STRICT;
+CREATE UNIQUE INDEX evento_da_campanha ON eventos(campanha,ordem);
+CREATE TABLE lembrancas (
+  id INTEGER PRIMARY KEY, campanha INTEGER NOT NULL, npc INTEGER NOT NULL,
+  evento INTEGER NOT NULL, sessao INTEGER NOT NULL, data_jogo TEXT NOT NULL,
+  local_aprendizado TEXT NOT NULL,
+  origem TEXT NOT NULL CHECK(origem IN ('viu','descobriu','deduziu','ouviu')),
+  anterior INTEGER, assunto TEXT NOT NULL, pista TEXT NOT NULL,
+  pessoa INTEGER, grupo TEXT, certeza TEXT NOT NULL CHECK(certeza IN ('ignorada','suspeita','reconhecida')),
+  confianca INTEGER NOT NULL CHECK(confianca BETWEEN 0 AND 100),
+  sentimento TEXT NOT NULL CHECK(sentimento IN ('neutro','gratidão','medo','rancor','confiança')),
+  UNIQUE(campanha,id),
+  CHECK(pessoa IS NULL OR grupo IS NULL),
+  CHECK((certeza='ignorada') = (pessoa IS NULL AND grupo IS NULL)),
+  CHECK((origem IN ('viu','descobriu')) = (anterior IS NULL)),
+  CHECK(certeza='reconhecida' OR sentimento='neutro'),
+  FOREIGN KEY(campanha,npc) REFERENCES npcs(campanha,id),
+  FOREIGN KEY(campanha,pessoa) REFERENCES fichas(campanha,id),
+  FOREIGN KEY(campanha,sessao) REFERENCES sessoes(campanha,id),
+  FOREIGN KEY(campanha,evento) REFERENCES eventos(campanha,ordem),
+  FOREIGN KEY(campanha,anterior) REFERENCES lembrancas(campanha,id)
+) STRICT;
+CREATE INDEX por_observador ON lembrancas(campanha,npc,id);
+CREATE UNIQUE INDEX uma_transmissao ON lembrancas(campanha,npc,anterior)
+  WHERE origem='ouviu';
+PRAGMA user_version = 3;
+`
+
 export function atomic<T>(db: DatabaseSync, run:()=>T):T {
   db.exec('BEGIN IMMEDIATE')
   try {
@@ -74,10 +106,11 @@ export function atomic<T>(db: DatabaseSync, run:()=>T):T {
 
 export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
   const version = () => db.prepare('PRAGMA user_version').get()?.user_version
-  if (version() === 2) return
-  if (version() !== 1) throw Error('Versão incompatível.')
+  const initial=version()
+  if (initial === 3) return
+  if (initial !== 1 && initial !== 2) throw Error('Versão incompatível.')
   if (existing) {
-    const backup = join(directory,'backups','antes-v2-'+randomUUID()+'.db')
+    const backup = join(directory,'backups','antes-v3-'+randomUUID()+'.db')
     db.prepare('VACUUM INTO ?').run(backup)
     const copy = new DatabaseSync(backup,{readOnly:true})
     try {
@@ -86,9 +119,10 @@ export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
     } finally { copy.close() }
   }
   atomic(db,()=>{
-    if (version() === 2) return
-    if (version() !== 1) throw Error('Versão alterada durante a atualização.')
-    db.exec(schema)
+    if (version() === 3) return
+    if (version() !== initial) throw Error('Versão alterada durante a atualização.')
+    if (initial === 1) db.exec(schemaV2)
+    db.exec(schemaV3)
     if (db.prepare('PRAGMA foreign_key_check').get()) throw Error('Falha de integridade.')
   })
 }

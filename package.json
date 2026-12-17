@@ -1,6 +1,6 @@
 {
   "name": "autodimiourgia-rpg",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Base local de uma mesa de RPG com dados privados externos.",
@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node src/cli.ts mesa",
     "vila": "node src/cli.ts vila",
-    "test": "node --test tests/base.test.ts tests/campaigns.test.ts",
+    "memoria": "node src/cli.ts memoria",
+    "test": "node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts",
     "verificar": "node tools/verificar.ts"
   }
 }

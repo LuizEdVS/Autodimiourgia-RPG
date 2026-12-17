@@ -2,7 +2,7 @@
 
 1. **Concluída · Base local**. Diretórios separados, banco mínimo, Git local, auditoria do índice e duas cenas fictícias independentes.
 2. **Concluída · Persistência**. Perfis, versões de regras, fichas de vida e inventário, cenas, sessões, temporadas, notas e eventos com chave por campanha.
-3. Lembranças individuais, evidências, fontes e segredos de NPCs.
+3. **Concluída · Memória de NPCs**. Percepções registradas pelo operador, relatos seletivos, suspeitas e reações individuais. A demonstração com duas vilas usa regras locais.
 4. Famílias, relatos, tempo de jogo e gerações.
 5. Primeira mesa por texto com sorteio controlado pelo jogador e consequências narradas.
 6. Retomada, histórico, cópias de segurança e migrações testadas.
@@ -17,6 +17,6 @@
 
 Revisar contribuições, privacidade e testes numa cópia limpa. A escolha da licença continua pendente. Manter dados pessoais, instruções privadas e extensões locais fora do repositório. A atualização nunca deve substituir o diretório particular.
 
-## Critério da etapa 03
+## Critério da etapa 04
 
-Criar duas cenas equivalentes e trocar somente a presença de uma testemunha. O NPC que viu e reconheceu o personagem pode associar a ele o ocorrido. Sem pistas, o NPC sabe somente que o item desapareceu. Registrar a fonte e a data sem revelar notas reservadas no diário.
+Avançar o calendário em duas vilas e reencontrar a neta. Só na vila com relato transmitido ela pode reconhecer uma pista. O avanço não deve duplicar acontecimentos nem criar relatos de pessoas falecidas. Manter a morte natural configurável.

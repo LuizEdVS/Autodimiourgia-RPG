@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { Campaigns } from './campaigns.ts'
+import { memoryMenu } from './memoryMenu.ts'
 
 export async function menu(file:string) {
   const db=new DatabaseSync(file)
@@ -31,7 +32,7 @@ export async function menu(file:string) {
   }
   let campaign=0,actor=0
   try {
-    console.log('\nAUTODIMIOURGIA RPG   |   0.2.0   |   Administração local')
+    console.log('\nAUTODIMIOURGIA RPG   |   0.3.0   |   Administração local')
     console.log('Cada ação confirmada é salva automaticamente. Use dados fictícios em demonstrações.')
     for (;;) {
       try {
@@ -42,6 +43,7 @@ export async function menu(file:string) {
           console.log('\n%s  |  Temporada %s · Sessão %s',name,current.temporada,current.numero)
           console.log('%s · %s  —  %s',current.lugar,current.data_jogo,current.descricao)
           console.log('4 Criar ficha       5 Selecionar ficha     6 Diário da mesa     7 Avançar sessão')
+          console.log('13 NPCs e memórias · administração privada')
           if (actor) {
             const sheet=game.sheet(campaign,actor)
             console.log('\n%s · Vida %s · Inventário: %s',sheet.nome,sheet.vida,
@@ -61,7 +63,8 @@ export async function menu(file:string) {
           console.log('Jogador cadastrado com ID',game.player(await ask('Apelido')))
         } else if (current) {
           const session=Number(current.sessao)
-          if(option==='4') {
+          if(option==='13') await memoryMenu(db,campaign,ask,choose)
+          else if(option==='4') {
             const player=await choose(game.players(),'Jogador')
             actor=game.character(campaign,player,await ask('Personagem'),await number('Vida inicial'))
           } else if(option==='5') actor=await choose(game.characters(campaign),'Personagem')
