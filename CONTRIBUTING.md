@@ -1,0 +1,16 @@
+# Como contribuir
+
+1. Reproduza o comportamento com nomes fictícios e uma pasta de testes descartável. Evite dados de partidas em exemplos, problemas, imagens, falas e títulos de commits.
+2. Faça uma alteração por vez. Atualize os testes e a documentação.
+3. Selecione explicitamente os arquivos públicos com git add. Nunca inclua credenciais ou o diretório de dados. Execute os comandos a seguir antes de criar um commit.
+
+~~~powershell
+node --test tests/base.test.ts
+git status --short
+node tools/verificar.ts
+git diff --cached
+~~~
+
+O verificador revisa o índice inteiro do Git, inclusive arquivos já selecionados cujo conteúdo em disco mudou. Recusa links, conflitos, caminhos fora da lista pública, certos formatos de token, caminhos pessoais comuns e configurações com valores. É uma verificação manual por comando. Não analisa commits anteriores e não detecta todos os segredos ou detalhes narrativos. Revise o conteúdo. Se um novo caminho legítimo for necessário, altere a lista e teste a inclusão.
+
+O projeto ainda está em preparação local. Antes de abrir o repositório, escolher licença, verificar direitos dos materiais, nome e e-mail de autoria, histórico e conteúdo de cada arquivo. Nenhuma publicação automática está configurada.
