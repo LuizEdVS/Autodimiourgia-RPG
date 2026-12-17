@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, writeFileSync, existsSync, readFileSync, rmSync, symlinkSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { DatabaseSync } from 'node:sqlite'
 import { initialize, validateFolder, app } from '../src/storage.ts'
 import { demo, makeVillage } from '../src/vila.ts'
@@ -36,6 +36,26 @@ test('a vila ignora totalmente o diretório privado',t=>{
   const {data}=fixture(t)
   const out=execFileSync(process.execPath,[join(app,'src/cli.ts'),'vila'],{env:{...process.env,AUTODIMIOURGIA_DATA_DIR:data},encoding:'utf8'})
   assert.match(out,/somente em A/)
+  assert.equal(existsSync(data),false)
+})
+test('o iniciador do Windows encontra o Node mesmo fora do PATH', {skip:process.platform!=='win32'}, t=>{
+  const {code,data}=fixture(t)
+  const env: NodeJS.ProcessEnv={
+    SystemRoot:process.env.SystemRoot, PATH:join(code,'sem-node'),
+    ProgramFiles:code, LOCALAPPDATA:code, USERPROFILE:code, AUTODIMIOURGIA_DATA_DIR:data
+  }
+  const run=()=>spawnSync(process.env.ComSpec!,['/d','/c','INICIAR.cmd teste'],{
+    cwd:app,env,encoding:'utf8',timeout:15000,windowsHide:true
+  })
+  const missing=run()
+  assert.equal(missing.status,1)
+  assert.match(missing.stdout,/Node\.js 24\.12/)
+  const bin=join(code,'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','bin')
+  mkdirSync(bin,{recursive:true})
+  fs.copyFileSync(process.execPath,join(bin,'node.exe'))
+  const found=run()
+  assert.equal(found.status,0,found.stderr+found.stdout)
+  assert.match(found.stdout,/somente em A/)
   assert.equal(existsSync(data),false)
 })
 test('reiniciar preserva arquivos e banco privado',t=>{

@@ -14,6 +14,8 @@ Use **Node.js 24.12 ou superior**. O programa usa o SQLite do Node. Não exige c
 
 **Windows** — Extraia o ZIP e abra `INICIAR.cmd` na pasta que contém o README. Para atualizar, mantenha a pasta do programa ao lado da mesma pasta de dados.
 
+Se o Windows pedir o Node.js, confira se está abrindo o `INICIAR.cmd` mais recente. Ele procura uma versão compatível no PATH, nas pastas de instalação do Windows e no ambiente local do Codex, quando disponível. Se nenhuma for encontrada, [instale o Node.js](https://nodejs.org/) na versão 24.12 ou superior e abra o arquivo novamente. A pasta `RPG IA` pode ficar onde está.
+
 **Terminal** — Com Git instalado, execute os comandos abaixo em uma pasta fora de outros repositórios.
 
 ~~~sh
