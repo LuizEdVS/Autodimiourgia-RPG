@@ -1,16 +1,26 @@
 # Autodimiourgia RPG
 
-**v0.5.0-beta.1 · Etapa 05 em desenvolvimento · Mesa local em português**
+**v0.5.0-beta.2 · Etapa 05 em desenvolvimento · Mesa local em português**
 
-Trinta anos depois de um resgate, a neta de Bento encontra uma pessoa com o medalhão de quem salvou o avô. Ela saberá de quem se trata? A resposta depende das histórias que chegaram até ela. Abra **15** no menu para experimentar em duas vilas fictícias.
+O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 
-[Baixar o código](https://github.com/LuizEdVS/Autodimiourgia-RPG/archive/refs/heads/main.zip) · [Plano de desenvolvimento](docs/PLANO.md) · [Como contribuir](CONTRIBUTING.md)
+[Baixar o código](https://github.com/LuizEdVS/Autodimiourgia-RPG/archive/refs/heads/main.zip) · [Guia da aventura](docs/FAROL.md) · [Plano de desenvolvimento](docs/PLANO.md) · [Como contribuir](CONTRIBUTING.md)
 
-> Abra a opção **16** para jogar O Farol das Marés em dupla no terminal. A opção **17** retoma a aventura. Esta prévia usa narração local.
+## Jogar em dupla
+
+Abra **INICIAR.cmd**, escolha **16** e dê dois nomes fictícios. Na sua vez, escolha uma ação como `1 Procuro pegadas no cais`. Espere o pedido de teste e digite **rolar**. A mesa sorteia o d20, soma a perícia e aplica as consequências. Os dois jogadores se revezam no mesmo terminal.
+
+| Opção | Função |
+|---|---|
+| **16** | Começa O Farol das Marés com narração local, sem chave ou conexão. |
+| **17** | Retoma uma partida salva, inclusive com teste pendente. |
+| **18** | Cria uma partida com narração por IA após configurar uma chave própria e escolher o limite. A API pode gerar cobrança. [Veja o que é enviado e como configurar](docs/FAROL.md#narração-opcional-da-openai). |
+
+Use `pausa` para conversar fora do jogo, `voltar` para continuar e `sair` para retornar ao menu. A opção **15** continua disponível para experimentar as duas vilas e a memória dos descendentes.
 
 ## Abrir a mesa
 
-Use **Node.js 24.12 ou superior**. O programa usa o SQLite do Node. Não exige cadastro, chave de API, instalação de pacotes ou internet depois do download.
+Use **Node.js 24.12 ou superior**. O programa usa o SQLite do Node. O modo local dispensa cadastro, chave de API, pacotes adicionais e internet depois do download.
 
 **Windows** — Extraia o ZIP e abra `INICIAR.cmd` na pasta que contém o README. Para atualizar, mantenha a pasta do programa ao lado da mesma pasta de dados.
 
@@ -98,6 +108,6 @@ A primeira linha compara duas vilas temporárias em memória. A segunda requer G
 
 ## Próxima entrega
 
-A próxima parte da etapa 05 inclui narração opcional por IA e limite de uso por sessão.
+A integração com a IA foi testada com respostas simuladas. A etapa 05 aguarda uma partida de validação com o serviço real. A etapa 06 amplia as cópias de segurança e a retomada de campanhas.
 
 Projeto de **LuizEdVS**, desenvolvido com apoio de IA. Sugestões e relatos reproduzíveis são bem-vindos nas [issues](https://github.com/LuizEdVS/Autodimiourgia-RPG/issues).

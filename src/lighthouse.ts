@@ -47,6 +47,16 @@ function outcome(test:Check,history:Check[]) {
   const scene=scenes[Math.floor(test.turno/2)]
   const won=success(test)
   let effect=(won?scene.wins:scene.losses)[skills.indexOf(test.pericia)]
+  // Se ambos fizerem a mesma manobra, mostrar o que o segundo acrescentou.
+  const previous=history.at(-1)
+  if(test.turno%2 && previous?.pericia===test.pericia && success(previous)) {
+    const followUp=[
+      ['O caminho é confirmado. Iara amarra o barco no último degrau.','Uma onda quase derruba a dupla, mas o caminho já está aberto.'],
+      ['O último elo cede e a âncora cai no chão.','O vigia protege o último elo com o corpo.'],
+      ['Uma segunda faixa de luz abre caminho para os barcos.','A luz vacila, mas o primeiro feixe continua firme.']
+    ]
+    effect=followUp[Math.floor(test.turno/2)][won?0:1]
+  }
   const wins=history.filter(success).length+Number(won)
   if(test.turno===1) effect+=wins?' A dupla chega a tempo de surpreender o vigia.':' A maré os empurra até a torre. O vigia já os espera.'
   if(test.turno===2 || test.turno===3) {

@@ -4,7 +4,7 @@
 2. **Concluída · Persistência**. Perfis, versões de regras, fichas de vida e inventário, cenas, sessões, temporadas, notas e eventos com chave por campanha.
 3. **Concluída · Memória de NPCs**. Percepções registradas pelo operador, relatos seletivos, suspeitas e reações individuais. A demonstração com duas vilas usa regras locais.
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
-5. **Em desenvolvimento** · Opções 16 e 17 com modo local jogável. Primeira mesa por texto com sorteio controlado pelo jogador e consequências narradas.
+5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Falta validar a API real.
 6. Retomada, histórico, cópias de segurança e migrações testadas.
 7. Bot e botões no Discord.
 8. Voz com consentimento e alternativa por texto.
@@ -20,3 +20,5 @@ Revisar contribuições, privacidade e testes numa cópia limpa. A escolha da li
 ## Critério da etapa 05
 
 Permitir que dois jogadores completem uma cena por texto com o mestre de IA. O jogador aciona a rolagem. Com dado de teste 14 e bônus 3, a narração usa o resultado 17. Repetir o pedido não sorteia novamente. Durante a pausa, conversas externas não viram ações.
+
+A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5 preserva dados anteriores e cria uma cópia antes da migração. Para fechar a etapa, testar com chave própria e saldo autorizado, conferir a coerência das falas e comparar o uso medido com o painel do provedor. Não publicar a chave nem registros privados.

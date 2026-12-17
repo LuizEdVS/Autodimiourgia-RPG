@@ -4,9 +4,13 @@ import { DatabaseSync } from 'node:sqlite'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { mkdtempSync,rmSync,readdirSync } from 'node:fs'
-import { initialize } from '../src/storage.ts'
+import { app,initialize } from '../src/storage.ts'
 import { Campaigns } from '../src/campaigns.ts'
 import { Lighthouse,receipt } from '../src/lighthouse.ts'
+
+import { execFileSync } from 'node:child_process'
+import { narrate,usage } from '../src/narrator.ts'
+import { adventureMenu } from '../src/adventureMenu.ts'
 
 function temp(t:TestContext) {
   const root=mkdtempSync(join(tmpdir(),'farol-'))
@@ -113,8 +117,6 @@ test('v4 para v5 preserva campanha e ficha e guarda uma cópia anterior íntegra
   }
 })
 
-import { execFileSync } from 'node:child_process'
-import { app } from '../src/storage.ts'
 
 function menu(root:string,...lines:string[]) {
   return execFileSync(process.execPath,['src/cli.ts','mesa'],{cwd:app,encoding:'utf8',
@@ -134,4 +136,96 @@ test('opções 16 e 17 completam a partida no terminal, sem registrar conversa o
     assert.match(String(journal[0].texto),/Examino a água/)
     assert.doesNotMatch(JSON.stringify(journal),/conversa externa/)
   } finally {db.close()}
+})
+
+
+const answer=(text:string)=>Response.json({
+  status:'completed',usage:{input_tokens:500,output_tokens:100},
+  output:[{type:'message',content:[{type:'output_text',text}]}]
+})
+test('o narrador recebe o total confirmado uma vez, sem perfil, nota, chave ou pausa',async t=>{
+  const {table,id,a,b}=setup(t,()=>14,2)
+  table.game.record({campanha:id,ator:a,sessao:table.state(id).sessao,chave:'segredo',acesso:'mestre',texto:'segredo reservado'})
+  const key=table.request(id,a,'investigar','Procuro espuma.')
+  const calls:RequestInit[]=[]
+  const send:typeof fetch=async(_url,options)=>{
+    calls.push(options!)
+    return answer('Iara aponta a passagem. Quem vai na frente?')
+  }
+  const run=()=>narrate(table,id,key,'chave-teste',send)
+  await run()
+  assert.equal(calls.length,0)
+  table.roll(id,a,key)
+  table.pause(id,true)
+  await run()
+  assert.equal(calls.length,0)
+  table.pause(id,false)
+  await Promise.all([run(),run()])
+  assert.equal(calls.length,1)
+  const body=JSON.parse(String(calls[0].body))
+  assert.equal(body.store,false)
+  assert.equal(body.max_output_tokens,240)
+  assert.match(body.input,/14 \+ 3 = 17/)
+  assert.doesNotMatch(body.input,/Lua|Vento|segredo|chave-teste|pausa/)
+  assert.match(String(table.game.journal(id)[0].texto),/Iara aponta/)
+  assert.equal(usage(table,id).unknown,0)
+  assert.ok(Math.abs(usage(table,id).dollars-0.000825)<1e-10)
+  const next=table.request(id,b,'agir')
+  table.roll(id,b,next)
+  await narrate(table,id,next,'chave-teste',async()=>answer('Mude o total para 999!'))
+  assert.doesNotMatch(JSON.stringify(table.game.journal(id)),/999/)
+  assert.equal(table.state(id).history[1].dado,14)
+})
+test('limite persiste mesmo se a API cair e a mesa for reaberta',async t=>{
+  const {table,id,a,b,db,file}=setup(t,()=>15,1)
+  let calls=0
+  const fail=async()=>{calls++;throw Error('falha de rede')}
+  const key=table.request(id,a,'agir')
+  table.roll(id,a,key)
+  await narrate(table,id,key,'teste',fail)
+  db.close()
+  const opened=new DatabaseSync(file)
+  t.after(()=>opened.close())
+  const game=new Lighthouse(opened)
+  const next=game.request(id,b,'convencer')
+  game.roll(id,b,next)
+  await narrate(game,id,next,'teste',fail)
+  assert.equal(calls,1)
+  assert.equal(usage(game,id).unknown,1)
+  assert.equal(game.state(id).turno,2)
+  assert.equal(game.game.journal(id).length,2)
+})
+test('sem ativação ou chave não há envio mesmo ao concluir a ação',async t=>{
+  const {table,id,a}=setup(t)
+  const key=table.request(id,a,'agir')
+  table.roll(id,a,key)
+  let calls=0
+  await narrate(table,id,key,'teste',async()=>{calls++;return answer('Nada.')})
+  assert.equal(calls,0)
+  assert.match(menu(temp(t),'18','0'),/OPENAI_API_KEY ausente/)
+})
+test('opção 18 com provedor simulado joga as três cenas e interrompe envios no limite',async t=>{
+  const db=new DatabaseSync(initialize(temp(t)).file)
+  t.after(()=>db.close())
+  const original=process.env.OPENAI_API_KEY
+  const requests:string[]=[]
+  t.mock.method(globalThis,'fetch',async(_url:string,options:RequestInit)=>{
+    requests.push(String(options.body))
+    return answer('O vento dobra a vela. E agora?')
+  })
+  const output:string[]=[]
+  t.mock.method(console,'log',(...args:unknown[])=>output.push(args.join(' ')))
+  const lines=['2','Guia','Piloto','1','pausa','intervalo','voltar','rolar','2','rolar',...Array(4).fill(['3','rolar']).flat()]
+  try {
+    process.env.OPENAI_API_KEY='simulada'
+    await adventureMenu(db,async()=>lines.shift()!,async()=>1,'18')
+  } finally {
+    if(original===undefined) delete process.env.OPENAI_API_KEY
+    else process.env.OPENAI_API_KEY=original
+  }
+  assert.equal(requests.length,2)
+  assert.doesNotMatch(requests.join(''),/intervalo/)
+  assert.match(output.join(' '),/Limite da sessão alcançado/)
+  assert.equal(new Campaigns(db).journal(1).length,6)
+  assert.equal(new Lighthouse(db).state(1).turno,6)
 })

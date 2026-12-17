@@ -15,11 +15,14 @@ export async function menu(file:string) {
   const terminal=createInterface({input:process.stdin,output:process.stdout,crlfDelay:Infinity})
   const lines=terminal[Symbol.asyncIterator]()
   const stop=Symbol('fim')
-  const ask=async(label:string)=>{
+  const read=async(label:string)=>{
     process.stdout.write(label+' > ')
     const line=await lines.next()
     if(line.done) throw stop
-    const value=line.value.trim()
+    return line.value.trim()
+  }
+  const ask=async(label:string)=>{
+    const value=await read(label)
     if (!value) throw Error('Entrada vazia. Operação cancelada.')
     return value
   }
@@ -37,13 +40,13 @@ export async function menu(file:string) {
   }
   let campaign=0,actor=0
   try {
-    console.log('\nAUTODIMIOURGIA RPG   |   0.5.0-beta.1   |   Administração local')
+    console.log('\nAUTODIMIOURGIA RPG   |   0.5.0-beta.2   |   Administração local')
     console.log('Cada ação confirmada é salva automaticamente. Use dados fictícios em demonstrações.')
     for (;;) {
       try {
         console.log('\n1 Criar campanha    2 Abrir campanha   3 Novo jogador   0 Sair')
         console.log('15 Demonstração isolada · Duas vilas, trinta anos depois')
-        console.log('16 Jogar O Farol das Marés   17 Retomar aventura')
+        console.log('16 Jogar O Farol das Marés   17 Retomar aventura   18 Nova com IA (opcional)')
         const current=campaign?game.scene(campaign):undefined
         if (current) {
           const name=game.list().find(c=>c.id===campaign)?.nome
@@ -61,8 +64,8 @@ export async function menu(file:string) {
         }
         const option=await ask('Opção')
         if (option==='0') break
-        if (option==='16'||option==='17') {
-          await adventureMenu(db,ask,choose,option==='17')
+        if (['16','17','18'].includes(option)) {
+          await adventureMenu(db,read,choose,option)
           continue
         }
         if (option==='15') { legacyDemo(); continue }
