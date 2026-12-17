@@ -4,7 +4,9 @@
 2. **Concluída · Persistência**. Perfis, versões de regras, fichas de vida e inventário, cenas, sessões, temporadas, notas e eventos com chave por campanha.
 3. **Concluída · Memória de NPCs**. Percepções registradas pelo operador, relatos seletivos, suspeitas e reações individuais. A demonstração com duas vilas usa regras locais.
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
-5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Falta validar o provedor de IA real.
+5. [O Farol das Marés](FAROL.md) em dupla.
+   - **5A · Em desenvolvimento** · Aventura local, simulação de IA e limites de consumo.
+   - **5B · Adiada** · Validação da narração e da cobrança com a API real, somente após autorização.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
 7. **Em desenvolvimento** · [Bot do Discord](DISCORD.md) com comandos, botões por pedido, vínculo de fichas e canais opcionais. Falta uma partida em servidor real.
 8. Voz com consentimento, controle de custos de áudio e alternativa por texto.
@@ -17,17 +19,18 @@
 
 Revisar contribuições, privacidade e testes numa cópia limpa. A escolha da licença continua pendente. Manter dados pessoais, instruções privadas e extensões locais fora do repositório. A atualização nunca deve substituir o diretório particular.
 
-## Critério da etapa 05
+## Etapa 5A · Testes sem custo
 
 Permitir que dois jogadores completem uma cena por texto com o mestre de IA. O jogador aciona a rolagem. Com dado de teste 14 e bônus 3, a narração usa o resultado 17. Repetir o pedido não sorteia novamente. Durante a pausa, conversas externas não viram ações.
 
 A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5 preserva dados anteriores e cria uma cópia antes da migração.
 
-## Etapa 05 · Para revisar depois
-
 - [ ] **Otimizador de custos (função 30).** Antes do primeiro teste pago, simular limites em reais por sessão, campanha e agente. Avisar quando o saldo estiver baixo. Se a próxima chamada puder ultrapassar qualquer limite, bloqueá-la e oferecer a continuação local. Manter os totais ao reiniciar.
-- [ ] **Validar a API real da OpenAI.** Jogar uma sessão com limite autorizado, conferir se a narração respeita as rolagens e comparar o consumo estimado com o painel do provedor.
 - [x] **Interpretar ações livres no Farol.** A primeira versão reconhece verbos em português, pede esclarecimento em caso de ambiguidade e espera o jogador rolar. A interpretação é limitada às três perícias do Farol.
+
+## Etapa 5B · Validação paga adiada
+
+- [ ] **Validar a API real da OpenAI.** Jogar uma sessão com limite autorizado, conferir se a narração respeita as rolagens e comparar o consumo estimado com o painel do provedor.
 
 ## Etapa 06 · Verificação da versão 0.6.0
 
