@@ -1,8 +1,8 @@
 # Autodimiourgia RPG
 
-**v0.3.0 · 3 de 12 etapas · Mesa local em português**
+**v0.4.0 · 4 de 12 etapas · Mesa local em português**
 
-Quem viu o furto? Quem só percebeu a falta da bolsa? A mesa guarda uma versão dos acontecimentos para cada NPC. Nesta versão, você administra as percepções pelo terminal e pode comparar duas vilas fictícias sem abrir sua campanha.
+Trinta anos depois de um resgate, a neta de Bento encontra uma pessoa com o medalhão de quem salvou o avô. Ela saberá de quem se trata? A resposta depende das histórias que chegaram até ela. Abra **15** no menu para experimentar em duas vilas fictícias.
 
 [Baixar o código](https://github.com/LuizEdVS/Autodimiourgia-RPG/archive/refs/heads/main.zip) · [Plano de desenvolvimento](docs/PLANO.md) · [Como contribuir](CONTRIBUTING.md)
 
@@ -32,7 +32,7 @@ Na pasta do programa, rode `node src/cli.ts memoria`. O teste usa apenas memóri
 | Rosa | A mãe menciona apenas o medalhão. Rosa pede uma pista. | Não conhece a história. |
 | Nilo | Reconhece a pessoa que levou a bolsa. | Só sabe que a bolsa sumiu. |
 
-As falas são exemplos gerados por regras locais. O parentesco é parte do exemplo. O calendário familiar entra na etapa 04.
+Para ver o reencontro, rode **`node src/cli.ts geracoes`**. Nos anos 2 e 4 nascem Noa e Rosa. No ano 10, Lia só pode contar a história se a ouviu. Bento falece no ano 15. No ano 30, o medalhão desperta uma pergunta, e a carta pode confirmar o parentesco. As duas demonstrações usam apenas dados fictícios em memória e falas geradas por regras locais.
 
 ## Crie sua campanha
 
@@ -58,11 +58,29 @@ O menu também permite consultar o diário (**6**), abrir uma nova sessão ou te
 
 O reconhecimento direto exige uma pista e confiança mínima de 70/100, valor escolhido para o protótipo. Uma suspeita permanece incerta mesmo quando repetida. A relação pode ser dirigida a uma pessoa ou a um grupo explicitamente identificado. A opção 13 é administrativa e mostra fatos privados na seleção de eventos. Evite nomes e segredos no texto livre de pistas. O filtro de nomes não cobre apelidos ou identificações indiretas.
 
+## Opção 14 · Famílias e calendário
+
+Abra uma campanha e crie NPCs em **13** ou fichas em **4**. O painel familiar usa um ID próprio por pessoa para distinguir, por exemplo, o NPC 1 da ficha 1.
+
+| Dentro de 14 | O que fazer |
+|---|---|
+| **1 e 2** | Consulte pessoas e defina a idade atual. Idades desconhecidas continuam em branco. Ao cadastrar a idade pela primeira vez, você fixa o ano de nascimento. |
+| **3** | Registre filiação ou adoção na ordem responsável e filho. Casamento, contato e convivência são recíprocos. Nenhum vínculo transmite memórias sozinho. |
+| **4** | Planeje o nascimento de um NPC para um ano futuro. O primeiro vínculo será com o responsável escolhido. Depois, use 3 para adicionar outro vínculo. |
+| **5 e 6** | Configure a morte natural e avance até um ano absoluto. Para simular dez anos e depois mais vinte, informe 10 e 30. Confirme com **SIM**. Não há retrocesso. |
+| **7 e 10** | Consulte a descendência ou exporte uma árvore HTML privada. Abra o arquivo indicado pelo terminal no navegador. Cada exportação gera um novo retrato da família. |
+| **8 e 9** | Simule um encontro e consulte o histórico. Digite a pista conhecida, por exemplo “medalhão de cobre”. Só confirme uma carta se o documento tiver sido verificado na história. |
+
+Cada campanha começa no ano zero. O campo livre de data da cena continua disponível. A morte natural vem desativada e só afeta NPCs com idade-limite definida. Ao reativar a regra, limites já ultrapassados se aplicam no primeiro ano seguinte. Um falecimento no ano previsto do nascimento ou antes cancela esse nascimento. A ficha do jogador nunca morre por essa regra.
+
+Para transmitir um relato, use **13 → 3** enquanto ambos os NPCs estão vivos. Um familiar pode recontar o que ouviu depois que a fonte original falece. O reencontro compara o sinal com a lembrança do anfitrião. Uma carta verificada pelo operador só confirma a linhagem quando há também um antepassado identificado na lembrança e um caminho de filiação ou adoção até o visitante.
+
 ## Onde ficam as histórias
 
 A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `autodimiourgia.db` e as cópias de migração. Para indicar outro local, defina a variável de ambiente `AUTODIMIOURGIA_DATA_DIR` com um caminho absoluto externo ao Git. A mudança de pasta não transfere o banco. O programa não lê arquivos .env automaticamente.
 
-- A migração de bancos v1 ou v2 para v3 verifica uma cópia em `backups` antes de criar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
+- A migração de bancos v1, v2 ou v3 para v4 verifica uma cópia em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
+- As árvores HTML ficam em **RPG IA** e contêm nomes e vínculos da família escolhida. Trate os arquivos como privados.
 - O diário público da campanha só exibe eventos da mesa. O operador local tem acesso às notas privadas. Não há contas autenticadas nem criptografia do banco pelo programa.
 - Cada ação confirmada grava evento e alterações juntos. Reprocessar a mesma chave não reaplica o efeito. Digitar a ação novamente no menu cria outra chave.
 - Para compartilhar o projeto, envie o link do repositório. Mantenha a pasta privada, registros do terminal, fichas e credenciais fora dos commits e das issues.
@@ -71,13 +89,13 @@ A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `au
 
 ~~~sh
 node src/cli.ts vila
-node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts
+node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts
 ~~~
 
 A primeira linha compara duas vilas temporárias em memória. A segunda requer Git e exercita isolamento, privacidade, inventário, recuperação, migração e uso pelo terminal. Em ambientes sem permissão para criar junções, o teste sinaliza que simulou a resolução do caminho.
 
 ## Próxima entrega
 
-A etapa 04 vai conectar famílias, passagem dos anos e relatos. O objetivo é reencontrar descendentes que possam contar histórias recebidas em vida, sem compartilhar automaticamente as memórias dos parentes.
+A etapa 05 vai introduzir uma aventura por texto com mestre de IA, rolagens acionadas pelo jogador e cálculos validados pelo programa.
 
 Projeto de **LuizEdVS**, desenvolvido com apoio de IA. Sugestões e relatos reproduzíveis são bem-vindos nas [issues](https://github.com/LuizEdVS/Autodimiourgia-RPG/issues).

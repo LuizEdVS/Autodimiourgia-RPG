@@ -151,7 +151,7 @@ export class Campaigns {
 
   journal(campaign:number,access:Access='mesa',actor?:number) {
     if (access==='individual') this.sheet(campaign,actor??-1)
-    return this.#db.prepare(`SELECT s.temporada,s.numero AS sessao,f.nome AS personagem,e.lugar,e.data_jogo,e.texto
+    return this.#db.prepare(`SELECT s.temporada,s.numero AS sessao,f.nome AS personagem,e.ano,e.lugar,e.data_jogo,e.texto
       FROM eventos e JOIN sessoes s ON s.id=e.sessao JOIN fichas f ON f.id=e.ator
       WHERE e.campanha=? AND e.acesso=? AND (e.acesso<>'individual' OR e.ator=?) ORDER BY e.ordem`)
       .all(campaign,access,actor??null)

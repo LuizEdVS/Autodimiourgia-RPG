@@ -44,9 +44,15 @@ export class Memories {
     return this.#db.prepare('SELECT id,nome FROM npcs WHERE campanha=? ORDER BY id').all(this.#campaign)
   }
 
+  alive(npc:number) {
+    this.#npc(npc)
+    return !!this.#db.prepare('SELECT 1 FROM pessoas WHERE campanha=? AND npc=? AND falecimento IS NULL')
+      .get(this.#campaign,npc)
+  }
+
   // Seleção reservada à administração. Anotações individuais não são fontes de percepção.
   eventsForAdmin() {
-    return this.#db.prepare(`SELECT ordem AS id,data_jogo,lugar,texto FROM eventos
+    return this.#db.prepare(`SELECT ordem AS id,ano,data_jogo,lugar,texto FROM eventos
       WHERE campanha=? AND acesso<>'individual' ORDER BY ordem DESC`).all(this.#campaign)
   }
 
@@ -63,7 +69,7 @@ export class Memories {
   }
 
   #save(npc:number,data:RecordData) {
-    this.#npc(npc)
+    if(!this.alive(npc)) throw Error('Um NPC falecido não pode adquirir lembranças.')
     const feeling=data.sentimento??'neutro'
     if(!subjects.includes(data.assunto)||!feelings.includes(feeling)) throw Error('Assunto ou sentimento inválido.')
     if(data.certeza!=='reconhecida' && feeling!=='neutro') throw Error('Sem reconhecimento, não há reação dirigida.')
@@ -99,9 +105,12 @@ export class Memories {
         throw Error('O reconhecimento exige evidência explícita e confiança de pelo menos 70.')
       // O ramo sem reconhecimento nunca carrega o ator, nem mesmo para construir a frase.
       const column=input.alvo==='autor'?'ator':'NULL'
-      const fact=this.#db.prepare('SELECT '+column+' AS pessoa FROM eventos WHERE campanha=? AND ordem=? AND acesso<>\'individual\'')
+      const fact=this.#db.prepare('SELECT ano,'+column+' AS pessoa FROM eventos WHERE campanha=? AND ordem=? AND acesso<>\'individual\'')
         .get(this.#campaign,event)
       if(!fact) throw Error('Acontecimento indisponível nesta campanha.')
+      const born=this.#db.prepare('SELECT nascimento FROM pessoas WHERE campanha=? AND npc=?').get(this.#campaign,npc)
+      if(input.assunto!=='desaparecimento' && born?.nascimento!=null && Number(born.nascimento)>Number(fact.ano))
+        throw Error('O NPC ainda não tinha nascido no ano do evento. Use um relato.')
       const exists=this.#db.prepare(`SELECT 1 FROM lembrancas WHERE campanha=? AND npc=? AND evento=?
         AND origem IN ('viu','descobriu')`).get(this.#campaign,npc,event)
       if(exists) throw Error('Percepção já registrada para este acontecimento.')
@@ -133,6 +142,7 @@ export class Memories {
   tell(from:number,memory:number,to:number,options:Delivery) {
     return atomic(this.#db,()=>{
       if(from===to) throw Error('Escolha outro ouvinte.')
+      if(!this.alive(from)) throw Error('Um NPC falecido não pode contar uma história.')
       if(typeof options.identidade!=='boolean'||typeof options.pista!=='boolean') throw Error('Defina o que transmitir.')
       const src=this.#known(from,memory)
       const loop=this.#db.prepare(`WITH RECURSIVE cadeia(id,npc,anterior) AS (
@@ -159,7 +169,7 @@ export class Memories {
   // A projeção não inclui o conteúdo original, o identificador do evento nem os dados de outros NPCs.
   perspective(npc:number) {
     this.#npc(npc)
-    return this.#db.prepare(`SELECT l.assunto,l.origem,l.data_jogo AS data,l.local_aprendizado AS local,
+    return this.#db.prepare(`SELECT l.assunto,l.origem,l.ano,l.data_jogo AS data,l.local_aprendizado AS local,
       CASE WHEN l.origem='ouviu' THEN fonte.nome END AS narrador,
       l.pista,l.certeza,l.confianca,f.nome AS pessoa,l.grupo,l.sentimento
       FROM lembrancas l LEFT JOIN lembrancas base ON base.id=l.anterior
@@ -170,7 +180,7 @@ export class Memories {
 
   indexForAdmin(npc:number) {
     this.#npc(npc)
-    return this.#db.prepare(`SELECT id,assunto,origem,data_jogo,pista,certeza FROM lembrancas
+    return this.#db.prepare(`SELECT id,assunto,origem,ano,data_jogo,pista,certeza FROM lembrancas
       WHERE campanha=? AND npc=? ORDER BY id`).all(this.#campaign,npc)
   }
 

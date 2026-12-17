@@ -1,8 +1,12 @@
 import { createInterface } from 'node:readline'
+import { dirname } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { Campaigns } from './campaigns.ts'
 import { memoryMenu } from './memoryMenu.ts'
+import { familyMenu } from './familyMenu.ts'
+import { Generations } from './generations.ts'
+import { legacyDemo } from './legacyDemo.ts'
 
 export async function menu(file:string) {
   const db=new DatabaseSync(file)
@@ -32,11 +36,12 @@ export async function menu(file:string) {
   }
   let campaign=0,actor=0
   try {
-    console.log('\nAUTODIMIOURGIA RPG   |   0.3.0   |   Administração local')
+    console.log('\nAUTODIMIOURGIA RPG   |   0.4.0   |   Administração local')
     console.log('Cada ação confirmada é salva automaticamente. Use dados fictícios em demonstrações.')
     for (;;) {
       try {
         console.log('\n1 Criar campanha    2 Abrir campanha   3 Novo jogador   0 Sair')
+        console.log('15 Demonstração isolada · Duas vilas, trinta anos depois')
         const current=campaign?game.scene(campaign):undefined
         if (current) {
           const name=game.list().find(c=>c.id===campaign)?.nome
@@ -44,6 +49,7 @@ export async function menu(file:string) {
           console.log('%s · %s  —  %s',current.lugar,current.data_jogo,current.descricao)
           console.log('4 Criar ficha       5 Selecionar ficha     6 Diário da mesa     7 Avançar sessão')
           console.log('13 NPCs e memórias · administração privada')
+          console.log('14 Famílias e calendário · Ano',new Generations(db,campaign).clock().year)
           if (actor) {
             const sheet=game.sheet(campaign,actor)
             console.log('\n%s · Vida %s · Inventário: %s',sheet.nome,sheet.vida,
@@ -53,6 +59,7 @@ export async function menu(file:string) {
         }
         const option=await ask('Opção')
         if (option==='0') break
+        if (option==='15') { legacyDemo(); continue }
         if (option==='1') {
           campaign=game.create(await ask('Campanha'),await ask('Universo'),await ask('Sistema'),await ask('Versão das regras'))
           actor=0
@@ -64,6 +71,7 @@ export async function menu(file:string) {
         } else if (current) {
           const session=Number(current.sessao)
           if(option==='13') await memoryMenu(db,campaign,ask,choose)
+          else if(option==='14') await familyMenu(db,campaign,ask,number,choose,dirname(file))
           else if(option==='4') {
             const player=await choose(game.players(),'Jogador')
             actor=game.character(campaign,player,await ask('Personagem'),await number('Vida inicial'))

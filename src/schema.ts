@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { schemaV4 } from './schemaV4.ts'
 
 export const schemaV2 = `
 CREATE TABLE jogadores (
@@ -60,7 +61,7 @@ CREATE TABLE cenas (
 PRAGMA user_version = 2;
 `
 
-const schemaV3 = `
+export const schemaV3 = `
 CREATE TABLE npcs (
   id INTEGER PRIMARY KEY, campanha INTEGER NOT NULL REFERENCES campanhas,
   nome TEXT NOT NULL, UNIQUE(campanha,id)
@@ -107,10 +108,10 @@ export function atomic<T>(db: DatabaseSync, run:()=>T):T {
 export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
   const version = () => db.prepare('PRAGMA user_version').get()?.user_version
   const initial=version()
-  if (initial === 3) return
-  if (initial !== 1 && initial !== 2) throw Error('Versão incompatível.')
+  if (initial === 4) return
+  if (initial !== 1 && initial !== 2 && initial !== 3) throw Error('Versão incompatível.')
   if (existing) {
-    const backup = join(directory,'backups','antes-v3-'+randomUUID()+'.db')
+    const backup = join(directory,'backups','antes-v4-'+randomUUID()+'.db')
     db.prepare('VACUUM INTO ?').run(backup)
     const copy = new DatabaseSync(backup,{readOnly:true})
     try {
@@ -119,10 +120,12 @@ export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
     } finally { copy.close() }
   }
   atomic(db,()=>{
-    if (version() === 3) return
+    if (version() === 4) return
     if (version() !== initial) throw Error('Versão alterada durante a atualização.')
     if (initial === 1) db.exec(schemaV2)
-    db.exec(schemaV3)
+    if (initial <= 2) db.exec(schemaV3)
+    db.exec(schemaV4)
+    db.exec('PRAGMA user_version=4')
     if (db.prepare('PRAGMA foreign_key_check').get()) throw Error('Falha de integridade.')
   })
 }

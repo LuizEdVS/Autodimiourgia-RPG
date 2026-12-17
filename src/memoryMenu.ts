@@ -51,7 +51,8 @@ export async function memoryMenu(db:DatabaseSync,campaign:number,ask:Ask,choose:
       if(!known.length) console.log('Sem lembranças registradas.')
       else {
         console.table(known)
-        for(const row of known) console.log('“'+speak(row)+'”')
+        if(!memory.alive(npc)) console.log('Arquivo histórico de NPC falecido.')
+        else for(const row of known) console.log('“'+speak(row)+'”')
       }
     } else throw Error('Opção inválida.')
   }
