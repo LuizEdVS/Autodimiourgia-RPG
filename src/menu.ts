@@ -1,7 +1,8 @@
+import { backupControl,backups,restore } from './backups.ts'
 import { sessionMenu } from './sessions.ts'
 import { adventureMenu } from './adventureMenu.ts'
 import { createInterface } from 'node:readline'
-import { dirname } from 'node:path'
+import { dirname,join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { Campaigns } from './campaigns.ts'
@@ -13,6 +14,7 @@ import { legacyDemo } from './legacyDemo.ts'
 export async function menu(file:string) {
   const db=new DatabaseSync(file)
   const game=new Campaigns(db)
+  const save=backupControl(db,file)
   const terminal=createInterface({input:process.stdin,output:process.stdout,crlfDelay:Infinity})
   const lines=terminal[Symbol.asyncIterator]()
   const stop=Symbol('fim')
@@ -41,13 +43,14 @@ export async function menu(file:string) {
   }
   let campaign=0,actor=0
   try {
-    console.log('\nAUTODIMIOURGIA RPG   |   0.6.0-beta.1   |   Administração local')
+    console.log('\nAUTODIMIOURGIA RPG   |   0.6.0   |   Administração local')
     console.log('Cada ação confirmada é salva automaticamente. Use dados fictícios em demonstrações.')
     for (;;) {
       try {
         console.log('\n1 Criar campanha    2 Abrir campanha   3 Novo jogador   0 Sair')
         console.log('15 Demonstração isolada · Duas vilas, trinta anos depois')
         console.log('16 Jogar O Farol das Marés   17 Retomar aventura   18 Nova com IA (opcional)')
+        console.log('20 Criar cópia de segurança   21 Restaurar em outra pasta')
         const current=campaign?game.scene(campaign):undefined
         if (current) {
           const name=game.list().find(c=>c.id===campaign)?.nome
@@ -66,8 +69,19 @@ export async function menu(file:string) {
         }
         const option=await ask('Opção')
         if (option==='0') break
+        if (option==='20') { save(true); continue }
+        if (option==='21') {
+          const list=backups(file)
+          const pick=await choose(list,'Cópia de todas as campanhas')
+          const destination=await ask('Caminho absoluto de uma pasta vazia, sem aspas')
+          const result=restore(join(dirname(file),'backups',list[pick-1].pasta),destination)
+          console.log('Instalação restaurada em',result.program)
+          console.log('A mesa atual continua no banco de origem.')
+          continue
+        }
         if (['16','17','18'].includes(option)) {
           await adventureMenu(db,read,choose,option)
+          save()
           continue
         }
         if (option==='15') { legacyDemo(); continue }
@@ -91,7 +105,10 @@ export async function menu(file:string) {
           else if(option==='6') console.table(game.journal(campaign))
           else if(option==='7') {
             const next=await ask('Digite S para nova sessão ou T para nova temporada. Outra tecla cancela')
-            if (/^[st]$/i.test(next)) game.advance(campaign,session,next.toUpperCase()==='T')
+            if (/^[st]$/i.test(next)) {
+              save(true)
+              game.advance(campaign,session,next.toUpperCase()==='T')
+            }
           } else if(actor) {
             const base={campanha:campaign,ator:actor,sessao:session,chave:randomUUID(),acesso:'mesa' as const}
             if(option==='8') {
@@ -118,5 +135,8 @@ export async function menu(file:string) {
         console.error(error instanceof Error ? error.message : 'Falha ao executar a operação.')
       }
     }
-  } finally { terminal.close(); db.close() }
+  } finally {
+    terminal.close()
+    try {save()} finally {db.close()}
+  }
 }

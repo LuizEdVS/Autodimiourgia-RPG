@@ -1,6 +1,6 @@
 # Autodimiourgia RPG
 
-**v0.6.0-beta.1 · Etapa 06 em desenvolvimento · Mesa local em português**
+**v0.6.0 · Etapa 06 · Retomada e cópias de segurança · Mesa local em português**
 
 O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 
@@ -17,6 +17,16 @@ Abra **INICIAR.cmd**, escolha **16** e dê dois nomes fictícios. Na sua vez, es
 | **18** | Cria uma partida com narração por IA após configurar uma chave própria e escolher o limite. A API pode gerar cobrança. [Veja o que é enviado e como configurar](docs/FAROL.md#narração-opcional-da-openai). |
 
 Use `pausa` para conversar fora do jogo, `voltar` para continuar e `sair` para retornar ao menu. A opção **15** continua disponível para experimentar as duas vilas e a memória dos descendentes.
+
+## Salvar e recuperar
+
+| Opção | Função |
+|---|---|
+| **19** | Após abrir uma campanha em **2**, consulte a retomada, o histórico e, com confirmação, os lembretes privados do mestre. |
+| **20** | Crie uma cópia verificada de todas as campanhas do banco. Guarde-a em local privado. |
+| **21** | Recupere o banco e uma cópia do programa em uma pasta vazia sem substituir a mesa atual. |
+
+O Farol também aceita `resumo` durante a partida. Para recuperar uma mesa que não abre, consulte o [guia de restauração](docs/RECUPERACAO.md). Os pacotes cobrem o banco. Guarde mapas, imagens e demais arquivos externos separadamente.
 
 ## Abrir a mesa
 
@@ -101,13 +111,13 @@ A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `au
 
 ~~~sh
 node src/cli.ts vila
-node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts
+node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts
 ~~~
 
 A primeira linha compara duas vilas temporárias em memória. A segunda requer Git e exercita isolamento, privacidade, inventário, recuperação, migração e uso pelo terminal. Em ambientes sem permissão para criar junções, o teste sinaliza que simulou a resolução do caminho.
 
 ## Próxima entrega
 
-A integração com a IA foi testada com respostas simuladas. A etapa 05 aguarda uma partida de validação com o serviço real. A etapa 06 está em desenvolvimento. A opção 19 resume a sessão e separa as pendências privadas.
+A integração com a IA foi testada com respostas simuladas. A etapa 05 aguarda uma partida de validação com o serviço real. A etapa 06 foi validada em Linux com dados fictícios. A etapa 07 prevê os primeiros comandos do Discord.
 
 Projeto de **LuizEdVS**, desenvolvido com apoio de IA. Sugestões e relatos reproduzíveis são bem-vindos nas [issues](https://github.com/LuizEdVS/Autodimiourgia-RPG/issues).
