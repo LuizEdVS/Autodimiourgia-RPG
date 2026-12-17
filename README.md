@@ -1,12 +1,12 @@
 # Autodimiourgia RPG
 
-**v0.4.0 · 4 de 12 etapas · Mesa local em português**
+**v0.5.0-beta.1 · Etapa 05 em desenvolvimento · Mesa local em português**
 
 Trinta anos depois de um resgate, a neta de Bento encontra uma pessoa com o medalhão de quem salvou o avô. Ela saberá de quem se trata? A resposta depende das histórias que chegaram até ela. Abra **15** no menu para experimentar em duas vilas fictícias.
 
 [Baixar o código](https://github.com/LuizEdVS/Autodimiourgia-RPG/archive/refs/heads/main.zip) · [Plano de desenvolvimento](docs/PLANO.md) · [Como contribuir](CONTRIBUTING.md)
 
-> Esta versão é um gerenciador local de campanhas pelo terminal. A narração por IA, a interpretação automática de regras, as rolagens e a chamada no Discord ainda estão no plano.
+> Abra a opção **16** para jogar O Farol das Marés em dupla no terminal. A opção **17** retoma a aventura. Esta prévia usa narração local.
 
 ## Abrir a mesa
 
@@ -81,7 +81,7 @@ Para transmitir um relato, use **13 → 3** enquanto ambos os NPCs estão vivos.
 
 A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `autodimiourgia.db` e as cópias de migração. Para indicar outro local, defina a variável de ambiente `AUTODIMIOURGIA_DATA_DIR` com um caminho absoluto externo ao Git. A mudança de pasta não transfere o banco. O programa não lê arquivos .env automaticamente.
 
-- A migração de bancos v1, v2 ou v3 para v4 verifica uma cópia em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
+- A migração de bancos v1 a v4 para v5 verifica uma cópia em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
 - As árvores HTML ficam em **RPG IA** e contêm nomes e vínculos da família escolhida. Trate os arquivos como privados.
 - O diário público da campanha só exibe eventos da mesa. O operador local tem acesso às notas privadas. Não há contas autenticadas nem criptografia do banco pelo programa.
 - Cada ação confirmada grava evento e alterações juntos. Reprocessar a mesma chave não reaplica o efeito. Digitar a ação novamente no menu cria outra chave.
@@ -91,13 +91,13 @@ A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `au
 
 ~~~sh
 node src/cli.ts vila
-node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts
+node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts
 ~~~
 
 A primeira linha compara duas vilas temporárias em memória. A segunda requer Git e exercita isolamento, privacidade, inventário, recuperação, migração e uso pelo terminal. Em ambientes sem permissão para criar junções, o teste sinaliza que simulou a resolução do caminho.
 
 ## Próxima entrega
 
-A etapa 05 vai introduzir uma aventura por texto com mestre de IA, rolagens acionadas pelo jogador e cálculos validados pelo programa.
+A próxima parte da etapa 05 inclui narração opcional por IA e limite de uso por sessão.
 
 Projeto de **LuizEdVS**, desenvolvido com apoio de IA. Sugestões e relatos reproduzíveis são bem-vindos nas [issues](https://github.com/LuizEdVS/Autodimiourgia-RPG/issues).

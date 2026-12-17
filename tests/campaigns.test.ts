@@ -136,7 +136,7 @@ test('migração de v1 cria uma única cópia íntegra e preserva metadados',t=>
   const dir=join(root,'backups')
   const copies=readdirSync(dir)
   assert.equal(copies.length,1)
-  for(const [name,version] of [[path,4],[join(dir,copies[0]),1]] as const) {
+  for(const [name,version] of [[path,5],[join(dir,copies[0]),1]] as const) {
     const db=new DatabaseSync(name,{readOnly:true})
     try {
       assert.equal(db.prepare('PRAGMA user_version').get()?.user_version,version)

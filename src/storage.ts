@@ -53,7 +53,7 @@ export function initialize(target: string, code = app) {
     try {
       const row = check.prepare("SELECT valor FROM metadados WHERE chave='aplicacao'").get()
       const version = check.prepare('PRAGMA user_version').get()?.user_version
-      if (row?.valor !== 'autodimiourgia' || (version !== 1 && version !== 2 && version !== 3 && version !== 4))
+      if (row?.valor !== 'autodimiourgia' || (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5))
         throw Error('Banco não reconhecido ou de outra versão.')
     } finally { check.close() }
   }

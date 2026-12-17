@@ -5,7 +5,7 @@
 3. Selecione explicitamente os arquivos públicos com git add. Nunca inclua credenciais ou o diretório de dados. Execute os comandos a seguir antes de criar um commit.
 
 ~~~powershell
-node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts
+node --test tests/base.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts
 git status --short
 node tools/verificar.ts
 git diff --cached

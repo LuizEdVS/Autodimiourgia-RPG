@@ -1,3 +1,4 @@
+import { adventureMenu } from './adventureMenu.ts'
 import { createInterface } from 'node:readline'
 import { dirname } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -36,12 +37,13 @@ export async function menu(file:string) {
   }
   let campaign=0,actor=0
   try {
-    console.log('\nAUTODIMIOURGIA RPG   |   0.4.0   |   Administração local')
+    console.log('\nAUTODIMIOURGIA RPG   |   0.5.0-beta.1   |   Administração local')
     console.log('Cada ação confirmada é salva automaticamente. Use dados fictícios em demonstrações.')
     for (;;) {
       try {
         console.log('\n1 Criar campanha    2 Abrir campanha   3 Novo jogador   0 Sair')
         console.log('15 Demonstração isolada · Duas vilas, trinta anos depois')
+        console.log('16 Jogar O Farol das Marés   17 Retomar aventura')
         const current=campaign?game.scene(campaign):undefined
         if (current) {
           const name=game.list().find(c=>c.id===campaign)?.nome
@@ -59,6 +61,10 @@ export async function menu(file:string) {
         }
         const option=await ask('Opção')
         if (option==='0') break
+        if (option==='16'||option==='17') {
+          await adventureMenu(db,ask,choose,option==='17')
+          continue
+        }
         if (option==='15') { legacyDemo(); continue }
         if (option==='1') {
           campaign=game.create(await ask('Campanha'),await ask('Universo'),await ask('Sistema'),await ask('Versão das regras'))

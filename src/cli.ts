@@ -19,7 +19,7 @@ try {
     console.log('As duas vilas foram descartadas. Nenhuma campanha foi aberta.')
   } else if (command === 'iniciar' || command === 'mesa') {
     const result = initialize(process.env.AUTODIMIOURGIA_DATA_DIR ?? join(dirname(app), 'RPG IA'))
-    console.log('Autodimiourgia RPG | Etapa 04')
+    console.log('Autodimiourgia RPG | Etapa 05')
     console.log('Pasta privada: ' + result.path)
     console.log(result.existing ? 'Banco local reconhecido e preservado.' : 'Banco local criado.')
     if (command==='mesa') await menu(result.file)

@@ -1,3 +1,4 @@
+import { schemaV5 } from './schemaV5.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -94,13 +95,15 @@ PRAGMA user_version = 3;
 `
 
 export function atomic<T>(db: DatabaseSync, run:()=>T):T {
-  db.exec('BEGIN IMMEDIATE')
+  // Compor criação de campanha, diário e rolagem na mesma transação.
+  const nested=db.isTransaction
+  db.exec(nested?'SAVEPOINT etapa':'BEGIN IMMEDIATE')
   try {
     const result=run()
-    db.exec('COMMIT')
+    db.exec(nested?'RELEASE etapa':'COMMIT')
     return result
   } catch (error) {
-    if (db.isTransaction) db.exec('ROLLBACK')
+    if (db.isTransaction) db.exec(nested?'ROLLBACK TO etapa; RELEASE etapa':'ROLLBACK')
     throw error
   }
 }
@@ -108,10 +111,10 @@ export function atomic<T>(db: DatabaseSync, run:()=>T):T {
 export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
   const version = () => db.prepare('PRAGMA user_version').get()?.user_version
   const initial=version()
-  if (initial === 4) return
-  if (initial !== 1 && initial !== 2 && initial !== 3) throw Error('Versão incompatível.')
+  if (initial === 5) return
+  if (initial !== 1 && initial !== 2 && initial !== 3 && initial !== 4) throw Error('Versão incompatível.')
   if (existing) {
-    const backup = join(directory,'backups','antes-v4-'+randomUUID()+'.db')
+    const backup = join(directory,'backups','antes-v5-'+randomUUID()+'.db')
     db.prepare('VACUUM INTO ?').run(backup)
     const copy = new DatabaseSync(backup,{readOnly:true})
     try {
@@ -120,12 +123,12 @@ export function upgrade(db:DatabaseSync, directory:string, existing:boolean) {
     } finally { copy.close() }
   }
   atomic(db,()=>{
-    if (version() === 4) return
+    if (version() === 5) return
     if (version() !== initial) throw Error('Versão alterada durante a atualização.')
     if (initial === 1) db.exec(schemaV2)
     if (initial <= 2) db.exec(schemaV3)
-    db.exec(schemaV4)
-    db.exec('PRAGMA user_version=4')
+    if (initial <= 3) db.exec(schemaV4)
+    db.exec(schemaV5)
     if (db.prepare('PRAGMA foreign_key_check').get()) throw Error('Falha de integridade.')
   })
 }

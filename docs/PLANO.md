@@ -4,7 +4,7 @@
 2. **Concluída · Persistência**. Perfis, versões de regras, fichas de vida e inventário, cenas, sessões, temporadas, notas e eventos com chave por campanha.
 3. **Concluída · Memória de NPCs**. Percepções registradas pelo operador, relatos seletivos, suspeitas e reações individuais. A demonstração com duas vilas usa regras locais.
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
-5. Primeira mesa por texto com sorteio controlado pelo jogador e consequências narradas.
+5. **Em desenvolvimento** · Opções 16 e 17 com modo local jogável. Primeira mesa por texto com sorteio controlado pelo jogador e consequências narradas.
 6. Retomada, histórico, cópias de segurança e migrações testadas.
 7. Bot e botões no Discord.
 8. Voz com consentimento e alternativa por texto.
