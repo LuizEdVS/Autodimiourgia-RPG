@@ -2,6 +2,7 @@ import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { upgrade } from './schema.ts'
 
 export const app = realpathSync(fileURLToPath(new URL('../', import.meta.url)))
 
@@ -51,21 +52,24 @@ export function initialize(target: string, code = app) {
     const check = new DatabaseSync(file, {readOnly:true})
     try {
       const row = check.prepare("SELECT valor FROM metadados WHERE chave='aplicacao'").get()
-      if (row?.valor !== 'autodimiourgia' || check.prepare('PRAGMA user_version').get()?.user_version !== 1)
+      const version = check.prepare('PRAGMA user_version').get()?.user_version
+      if (row?.valor !== 'autodimiourgia' || (version !== 1 && version !== 2))
         throw Error('Banco não reconhecido ou de outra versão.')
     } finally { check.close() }
   }
   for (const item of ['campanhas','jogadores','memorias','mapas','imagens','transcricoes','backups','configuracoes','sistemas_personalizados','agentes_personalizados'])
     folder(join(path,item))
-  if (!existing) {
-    const db = new DatabaseSync(file)
-    try {
+  const db = new DatabaseSync(file)
+  try {
+    db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000')
+    if (!existing) {
       db.exec(`BEGIN IMMEDIATE;
         CREATE TABLE metadados (chave TEXT PRIMARY KEY, valor TEXT NOT NULL);
         INSERT INTO metadados VALUES ('aplicacao','autodimiourgia');
         PRAGMA user_version = 1;
         COMMIT;`)
-    } finally { db.close() }
-  }
-  return {path, existing}
+    }
+    upgrade(db, path, existing)
+  } finally { db.close() }
+  return {path, existing, file}
 }

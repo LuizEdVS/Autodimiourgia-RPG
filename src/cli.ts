@@ -1,6 +1,7 @@
 import { join, dirname } from 'node:path'
 import { app, initialize } from './storage.ts'
 import { demo } from './vila.ts'
+import { menu } from './menu.ts'
 
 const [command='ajuda', ...args] = process.argv.slice(2)
 try {
@@ -10,14 +11,16 @@ try {
     console.log('Participantes fictícios: ' + demo())
     console.log('OK | A e B começaram idênticas. Bento foi à ponte somente em A.')
     console.log('As duas vilas foram descartadas. Nenhuma campanha foi aberta.')
-  } else if (command === 'iniciar') {
+  } else if (command === 'iniciar' || command === 'mesa') {
     const result = initialize(process.env.AUTODIMIOURGIA_DATA_DIR ?? join(dirname(app), 'RPG IA'))
-    console.log('Autodimiourgia RPG | Etapa 01')
+    console.log('Autodimiourgia RPG | Etapa 02')
     console.log('Pasta privada: ' + result.path)
     console.log(result.existing ? 'Banco local reconhecido e preservado.' : 'Banco local criado.')
-    console.log('Nenhuma conexão externa. Use "node src/cli.ts vila" para a demonstração.')
+    if (command==='mesa') await menu(result.file)
+    else console.log('Use "node src/cli.ts mesa" para abrir a mesa local.')
   } else {
     console.log('node src/cli.ts iniciar   Prepara armazenamento externo')
+    console.log('node src/cli.ts mesa      Gerencia campanhas, fichas e cenas')
     console.log('node src/cli.ts vila      Testa duas vilas temporárias')
     if (command !== 'ajuda') process.exitCode=1
   }

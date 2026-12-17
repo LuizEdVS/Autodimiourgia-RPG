@@ -13,12 +13,12 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-node.exe src/cli.ts iniciar
+if /I "%~1"=="teste" (
+  node.exe src/cli.ts vila
+) else (
+  node.exe src/cli.ts mesa
+)
 if errorlevel 1 goto fail
-node.exe src/cli.ts vila
-if errorlevel 1 goto fail
-echo Etapa 01 concluida. Nenhum acesso a rede.
-if /I not "%~1"=="teste" pause
 exit /b 0
 :fail
 echo Verifique a mensagem acima. A inicializacao foi interrompida.
