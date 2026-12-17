@@ -4,7 +4,7 @@
 2. **Concluída · Persistência**. Perfis, versões de regras, fichas de vida e inventário, cenas, sessões, temporadas, notas e eventos com chave por campanha.
 3. **Concluída · Memória de NPCs**. Percepções registradas pelo operador, relatos seletivos, suspeitas e reações individuais. A demonstração com duas vilas usa regras locais.
 4. **Concluída · Gerações**. Vínculos, árvores familiares privadas, envelhecimento, encontros com descendentes, nascimentos e morte natural opcional. A demonstração usa saltos para os anos 10 e 30.
-5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Falta validar a API real.
+5. **Em desenvolvimento** · [O Farol das Marés](FAROL.md) em dupla. Opções 16 e 17 para jogar e retomar, 18 para narração opcional com IA. Duas pendências ficaram para depois.
 6. Retomada, histórico, cópias de segurança e migrações testadas.
 7. Bot e botões no Discord.
 8. Voz com consentimento e alternativa por texto.
@@ -21,4 +21,9 @@ Revisar contribuições, privacidade e testes numa cópia limpa. A escolha da li
 
 Permitir que dois jogadores completem uma cena por texto com o mestre de IA. O jogador aciona a rolagem. Com dado de teste 14 e bônus 3, a narração usa o resultado 17. Repetir o pedido não sorteia novamente. Durante a pausa, conversas externas não viram ações.
 
-A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5 preserva dados anteriores e cria uma cópia antes da migração. Para fechar a etapa, testar com chave própria e saldo autorizado, conferir a coerência das falas e comparar o uso medido com o painel do provedor. Não publicar a chave nem registros privados.
+A prévia 0.5.0-beta.2 passou nesses testes com um provedor simulado. O banco v5 preserva dados anteriores e cria uma cópia antes da migração.
+
+## Etapa 05 · Para revisar depois
+
+- [ ] **Validar a API real da OpenAI.** Jogar uma sessão com limite autorizado, conferir se a narração respeita as rolagens e comparar o consumo estimado com o painel do provedor.
+- [ ] **Interpretar ações livres.** Permitir que o jogador descreva uma ação sem escolher um número. O mestre deve sugerir a perícia adequada, pedir esclarecimento em caso de dúvida e aguardar o jogador acionar a rolagem.
