@@ -7,6 +7,7 @@
 5. [O Farol das Marés](FAROL.md) em dupla.
    - **5A · Concluída** · Aventura local, simulação de IA e limites de consumo.
    - **5B · Adiada** · Validação da narração e da cobrança com a API real, somente após autorização.
+   - **5C · Planejada** · Seleção de fornecedor, autorização e teto global em reais.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
 7. **Em desenvolvimento** · [Bot do Discord](DISCORD.md) com comandos, botões por pedido, vínculo de fichas e canais opcionais. Falta uma partida em servidor real.
 8. Voz com consentimento, controle de custos de áudio e alternativa por texto.
@@ -32,6 +33,17 @@ A versão 0.7.0-beta.3 passou nos testes com respostas simuladas. A opção **23
 
 - [ ] **Validar a API real da OpenAI.** Jogar uma sessão com limite autorizado, conferir se a narração respeita as rolagens e comparar o consumo estimado com o painel do provedor.
 
+## Etapa 5C · Escolha do fornecedor de IA
+
+**Planejada.** Preparar a integração com respostas simuladas, sem contratar serviços. Preservar o funcionamento local e manter a etapa 5B adiada.
+
+- [ ] Separar as regras, fichas, memórias e rolagens da comunicação com cada fornecedor. Começar pelo adaptador da OpenAI. Cada agente só recebe os dados necessários.
+- [ ] Deixar o uso externo desligado até o responsável escolher um fornecedor. Permitir no máximo um ativo por padrão. Manter os demais desligados, sem exigir cadastro ou chaves.
+- [ ] Exigir autorização explícita para ativar ou trocar de fornecedor e para compartilhar dados. Em caso de falha, continuar localmente. Não encaminhar a ação a outra empresa automaticamente.
+- [ ] Aplicar um limite global mensal em reais a todos os agentes, campanhas e fornecedores da instalação. Manter os limites da 5A e respeitar o menor saldo disponível. Trocar de fornecedor ou reiniciar não zera o consumo.
+- [ ] **Teste sem custo** · Com R$ 9 de R$ 10 reservados no provedor A, trocar para B com confirmação. Uma tentativa estimada em R$ 2 deve ser bloqueada antes do envio. Sem autorização, nenhum dado deve chegar a B. A campanha deve preservar a ficha, o histórico e a vez.
+- [ ] Avaliar outros fornecedores com uso real apenas mediante nova autorização. Mostrar o consumo consolidado no painel da etapa 11.
+
 ## Etapa 06 · Verificação da versão 0.6.0
 
 - [x] Reabrir a mesa em pausa, manter o resultado anterior e preservar o pedido de dado em aberto.
@@ -42,6 +54,8 @@ A versão 0.7.0-beta.3 passou nos testes com respostas simuladas. A opção **23
 O teste de restauração usa dados fictícios em Linux. O iniciador foi validado no Windows na etapa 07. A validação paga da etapa 5B permanece pendente.
 
 ## Etapa 07 · Discord em validação
+
+- [x] Oferecer o assistente `DISCORD.cmd` para gerar um convite, conferir o bot e os canais, detectar /mesa incompleto e registrar o comando com confirmação. Cobrir os caminhos com testes simulados sem expor o token.
 
 - [x] Simular duas contas, bloquear mensagens diretas e validar autor, campanha, sessão e pedido.
 - [x] Rejeitar respostas atrasadas, cliques repetidos e tentativas de terceiros. Testar pausa e reinício.

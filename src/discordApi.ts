@@ -1,3 +1,4 @@
+import { socketUrl } from './discordGateway.ts'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { command,DiscordTable,hidden,validId,type Settings,type Interaction } from './discordTable.ts'
 
@@ -17,6 +18,7 @@ export function configuration(env:NodeJS.ProcessEnv) {
     app:id('DISCORD_APP_ID'),guild:id('DISCORD_GUILD_ID'),channel:id('DISCORD_CHANNEL_ID'),host:id('DISCORD_HOST_ID'),
     dice:optional('DISCORD_DICE_ID'),narration:optional('DISCORD_NARRATION_ID'),transcript:optional('DISCORD_TRANSCRIPT_ID')
   }
+  if(config.host===config.app) throw Error('Use o ID da sua conta como anfitrião, diferente do ID do bot.')
   const channels=[config.channel,config.dice,config.narration,config.transcript].filter(Boolean)
   if(new Set(channels).size!==channels.length) throw Error('Escolha canais distintos ou omita os opcionais.')
   return {config,token}
@@ -27,6 +29,16 @@ export function message(result:Payload) {
     content:result.content.slice(0,2000),allowed_mentions:{parse:[]},flags:result.private?64:0,
     components:result.button?[{type:1,components:[{type:2,style:1,label:'Rolar d20',custom_id:result.button}]}]:[]
   }
+}
+
+type Option={name:string,type:number,required?:boolean,max_length?:number,options?:Option[]}
+function sameOptions(expected:Option[],actual:unknown):boolean {
+  if(!Array.isArray(actual)||actual.length!==expected.length) return false
+  return expected.every(option=>{
+    const field=actual.find(item=>item?.name===option.name)
+    return field?.type===option.type && !!field.required===!!option.required &&
+      field.max_length===option.max_length && sameOptions(option.options??[],field.options??[])
+  })
 }
 
 export class DiscordApi {
@@ -41,7 +53,7 @@ export class DiscordApi {
   async #request(path:string,body?:unknown,callback=false):Promise<any> {
     const headers:Record<string,string>={
       'Content-Type':'application/json',
-      'User-Agent':'DiscordBot (https://github.com/LuizEdVS/Autodimiourgia-RPG, 0.7.0-beta.2)'
+      'User-Agent':'DiscordBot (https://github.com/LuizEdVS/Autodimiourgia-RPG, 0.7.0-beta.4)'
     }
     if(!callback) headers.Authorization='Bot '+this.#token
     const deadline=Date.now()+(callback?2400:12000)
@@ -66,28 +78,44 @@ export class DiscordApi {
     throw Error('O Discord limitou as solicitações. Aguarde e tente novamente.')
   }
 
-  async prepare(register:boolean) {
+  async #checkAccess() {
     const c=this.config
     const self=await this.#request('/users/@me')
     if(!self.bot||self.id!==c.app) throw Error('O token não corresponde ao bot configurado.')
-    for(const channel of [c.channel,c.dice,c.narration,c.transcript]) {
+    const channels=[['mesa',c.channel],['dados',c.dice],['narração',c.narration],['falas',c.transcript]] as const
+    for(const [label,channel] of channels) {
       if(!channel) continue
-      const data=await this.#request('/channels/'+channel)
-      if(data.guild_id!==c.guild||data.id!==channel||!(channel===c.channel?[0,2]:[0]).includes(data.type))
-        throw Error('Confira servidor, tipo e acesso a cada canal configurado.')
+      const data=await this.#request('/channels/'+channel).catch(()=>{
+        throw Error('Canal de '+label+' inacessível. Confira o ID, a rede e a permissão de ver o canal.')
+      })
+      if(data?.guild_id!==c.guild||data?.id!==channel||!(channel===c.channel?[0,2]:[0]).includes(data.type))
+        throw Error('Confira o servidor e o tipo do canal de '+label+'.')
     }
-    const path='/applications/'+c.app+'/guilds/'+c.guild+'/commands'
+    return '/applications/'+c.app+'/guilds/'+c.guild+'/commands'
+  }
+
+  async inspect() {
+    const path=await this.#checkAccess()
+    const commands=await this.#request(path)
+    if(!Array.isArray(commands)) throw Error('Não foi possível consultar os comandos do servidor.')
+    const mesa=commands.find(item=>item?.type===1&&item.name==='mesa')
+    const status=!mesa?'ausente':sameOptions(command.options,mesa.options)?'atual':'desatualizado'
+    const gateway=await this.#request('/gateway/bot')
+    if(typeof gateway?.url!=='string'||gateway.session_start_limit?.remaining===0)
+      throw Error('O Gateway não está disponível para uma nova conexão.')
+    socketUrl(gateway.url)
+    return {status,url:gateway.url as string}
+  }
+
+  async prepare(register:boolean) {
     if(register) {
+      const path=await this.#checkAccess()
       await this.#request(path,command)
       return
     }
-    const commands=await this.#request(path)
-    if(!Array.isArray(commands)||!commands.some(item=>item.type===1&&item.name==='mesa'))
-      throw Error('Registre /mesa com o comando registrar antes de iniciar.')
-    const gateway=await this.#request('/gateway/bot')
-    if(!gateway?.url||gateway.session_start_limit?.remaining===0)
-      throw Error('O Gateway não está disponível para uma nova conexão.')
-    return String(gateway.url)
+    const {status,url}=await this.inspect()
+    if(status!=='atual') throw Error('Comando /mesa '+status+'. Use registrar antes de iniciar.')
+    return url
   }
 
   async respond(table:DiscordTable,event:GatewayInteraction,backup:()=>void) {

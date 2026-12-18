@@ -16,7 +16,7 @@ for %%N in (
 echo Nao foi encontrado um Node.js compativel.
 echo Instale o Node.js 24.12 ou superior em https://nodejs.org/
 echo Depois, abra INICIAR.cmd novamente.
-if /I not "%~1"=="teste" pause
+if /I not "%~1"=="teste" if /I not "%~1"=="configurar-discord" pause
 exit /b 1
 
 :check
@@ -28,6 +28,8 @@ exit /b %errorlevel%
 :start
 if /I "%~1"=="teste" (
   "%NODE_EXE%" src/cli.ts vila
+) else if /I "%~1"=="configurar-discord" (
+  "%NODE_EXE%" src/cli.ts configurar-discord
 ) else if /I "%~1"=="discord" (
   "%NODE_EXE%" src/cli.ts discord
 ) else if /I "%~1"=="registrar" (
@@ -41,5 +43,5 @@ if errorlevel 1 goto fail
 exit /b 0
 :fail
 echo Verifique a mensagem acima. A inicializacao foi interrompida.
-if /I not "%~1"=="teste" pause
+if /I not "%~1"=="teste" if /I not "%~1"=="configurar-discord" pause
 exit /b 1

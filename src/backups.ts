@@ -92,11 +92,11 @@ function installRuntime(target:string) {
   mkdirSync(join(target,'src'),{mode:0o700})
   writeFileSync(join(target,'.restaurada.local.json'),'{}',{flag:'wx'})
   const sources=[
-    'actions','adventureMenu','backups','budget','campaigns','cli','discord','discordApi','discordDemo','discordGateway','discordTable','familyMenu','familyPage','generations','legacyDemo',
+    'actions','adventureMenu','backups','budget','campaigns','cli','discord','discordApi','discordDemo','discordGateway','discordTable','discordSetup','familyMenu','familyPage','generations','legacyDemo',
     'lighthouse','memories','memoryDemo','memoryMenu','menu','migration','narrator','schema','schemaV4',
     'schemaV5','schemaV7','schemaV8','sessions','storage','vila'
   ].map(n=>n+'.ts')
-  for(const path of ['INICIAR.cmd','package.json','.gitignore',...sources.map(n=>join('src',n))]) {
+  for(const path of ['INICIAR.cmd','DISCORD.cmd','package.json','.gitignore',...sources.map(n=>join('src',n))]) {
     const origin=join(app,path)
     regular(origin)
     copyFileSync(origin,join(target,path),constants.COPYFILE_EXCL)

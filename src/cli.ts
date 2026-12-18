@@ -1,3 +1,4 @@
+import { setupDiscord } from './discordSetup.ts'
 import { discordDemo } from './discordDemo.ts'
 import { discord } from './discord.ts'
 import { existsSync } from 'node:fs'
@@ -29,13 +30,14 @@ try {
     console.log('As duas vilas foram descartadas. Nenhuma campanha foi aberta.')
   } else if(command==='registrar') {
     await discord('',true)
-  } else if (command === 'iniciar' || command === 'mesa' || command==='discord') {
+  } else if (command === 'iniciar' || command === 'mesa' || command==='discord' || command==='configurar-discord') {
     const sibling=join(dirname(app),'RPG IA')
     const recovered=existsSync(join(app,'.restaurada.local.json'))
     if(recovered && !existsSync(join(sibling,'autodimiourgia.db')))
       throw Error('Banco restaurado ausente. Confira a pasta RPG IA ao lado do programa.')
     const target=recovered?sibling:(process.env.AUTODIMIOURGIA_DATA_DIR??sibling)
-    if(command==='discord') await discord(target,false)
+    if(command==='configurar-discord') await setupDiscord(target)
+    else if(command==='discord') await discord(target,false)
     else {
       const result=initialize(target)
       console.log('Autodimiourgia RPG | Etapa 07')
@@ -46,6 +48,7 @@ try {
     }
   } else {
     console.log('node src/cli.ts simular-discord  Demonstra a mesa sem rede')
+    console.log('node src/cli.ts configurar-discord   Gera o convite e orienta a configuração do bot')
     console.log('node src/cli.ts registrar  Registra /mesa no servidor configurado')
     console.log('node src/cli.ts discord    Inicia o bot local')
     console.log('node src/cli.ts restaurar <cópia> <destino vazio>   Recupera a mesa sem abrir a original')

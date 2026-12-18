@@ -1,6 +1,6 @@
 # Autodimiourgia RPG
 
-**v0.7.0-beta.3 · 5A concluída · 5B adiada · Discord em validação · Mesa local em português**
+**v0.7.0-beta.4 · 5A concluída · 5B adiada · Discord em validação · Mesa local em português**
 
 O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 
@@ -11,6 +11,8 @@ O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira 
 Abra **INICIAR.cmd** e escolha **23**. A dupla joga uma aventura com narração simulada. O comando `custo` mostra estimativas e reservas por sessão, campanha e agente. O jogo passa para a narração local quando faltar saldo. A simulação nunca acessa a API, mesmo com uma chave no computador. [Veja o teste de duas tentativas](docs/FAROL.md#simulação-do-orçamento).
 
 ## Discord em teste
+
+**Primeira instalação no Windows** · [Crie o servidor e o aplicativo](docs/DISCORD.md#preparar-um-servidor-de-teste). Abra **DISCORD.cmd**. A opção **1** gera o convite do bot sem pedir token. Para conferir os canais sem publicar, use **2**. Para registrar e iniciar, use **3**. Nas próximas partidas, escolha **4**. Digite o token somente no campo oculto do assistente.
 
 A opção **22** demonstra a partida de duas contas fictícias e o bloqueio de um clique indevido. Para testar com amigos, siga o [guia de instalação e comandos do Discord](docs/DISCORD.md). A integração usa texto e botões, com narração local, sem chamadas pagas à OpenAI. Ainda falta validar a conexão em um servidor real. Voz e captação de áudio ficam para a etapa 08.
 
@@ -119,7 +121,7 @@ A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `au
 
 ~~~sh
 node src/cli.ts vila
-node --test tests/base.test.ts tests/budget.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts tests/discord.test.ts tests/discordNetwork.test.ts
+node --test tests/base.test.ts tests/budget.test.ts tests/campaigns.test.ts tests/memories.test.ts tests/generations.test.ts tests/lighthouse.test.ts tests/sessions.test.ts tests/backups.test.ts tests/discord.test.ts tests/discordNetwork.test.ts tests/discordSetup.test.ts
 ~~~
 
 A primeira linha compara duas vilas temporárias em memória. A segunda requer Git e exercita isolamento, privacidade, inventário, recuperação, migração e uso pelo terminal. Em ambientes sem permissão para criar junções, o teste sinaliza que simulou a resolução do caminho.

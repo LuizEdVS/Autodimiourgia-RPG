@@ -1,6 +1,6 @@
 # Discord em dupla · O Farol das Marés
 
-A versão 0.7.0-beta.3 usa o chat da chamada ou um canal de texto da mesma comunidade. Os dois jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
+A versão 0.7.0-beta.4 usa o chat da chamada ou um canal de texto da mesma comunidade. Os dois jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
 
 ## Primeiro, experimente sem uma conta
 
@@ -8,13 +8,30 @@ Abra `INICIAR.cmd` e escolha **22** ou execute `node src/cli.ts simular-discord`
 
 ## Preparar um servidor de teste
 
+No Discord, clique no **+** da barra de servidores. Escolha criar um servidor para amigos e dê um nome, por exemplo **Mesa de testes**. Use um canal de texto como **#mesa-rpg**. Deixe a entrada restrita aos participantes. Na primeira partida, basta um canal. Consulte as instruções oficiais para [criar um servidor](https://support.discord.com/hc/pt-br/articles/204849977) e [copiar IDs](https://support.discord.com/hc/pt-br/articles/206346498).
+
 1. Crie uma aplicação exclusiva para a mesa no [portal do Discord](https://discord.com/developers/applications). Copie o **Application ID**. Na seção **Bot**, obtenha o token em um computador de confiança. Nunca envie o token ao chat, ao GitHub ou aos jogadores. Se ele for exposto, gere um novo.
 2. Em **Installation**, configure **Guild Install** com os escopos `bot` e `applications.commands`. Permita ver o canal e enviar mensagens. Não é preciso dar permissão de administrador ou habilitar intents privilegiadas. Deixe **Interactions Endpoint URL** vazio para receber os comandos pelo Gateway.
-3. Use o link de instalação da aplicação para adicioná-la a um servidor em que você possa gerenciar aplicativos. Restrinja o canal de teste aos dois jogadores e ao bot. Confira se os jogadores podem usar comandos de aplicativos. Outras pessoas que enxergam esse canal também enxergam as respostas públicas da mesa.
+3. Use o convite da opção **1** do assistente abaixo ou o link de instalação da aplicação para adicioná-la a um servidor em que você possa gerenciar aplicativos. Restrinja o canal de teste aos dois jogadores e ao bot. Confira se os jogadores podem usar comandos de aplicativos. Outras pessoas que enxergam esse canal também enxergam as respostas públicas da mesa.
 4. Ative o modo desenvolvedor nas configurações avançadas do Discord. Copie os IDs do servidor, do canal da mesa e da conta que abrirá a partida. Para tentar usar o chat da chamada, copie o ID do canal de voz. Se o servidor bloquear comandos ali, use um canal de texto comum.
 5. Convide a segunda pessoa para o servidor. Só o computador que executa o bot precisa do programa, de Node.js 24.12 ou superior e das configurações abaixo. Mantenha uma única instância do bot em execução.
 
-## Iniciar no Windows
+## Assistente do Discord
+
+No Windows, abra **DISCORD.cmd** com dois cliques. No terminal, use `node src/cli.ts configurar-discord`. Cada execução faz uma tarefa. Os IDs e o token precisam ser digitados novamente ao reabrir. A credencial fica em memória. O banco privado guarda os vínculos da partida.
+
+| Opção | Quando usar | Resultado esperado |
+|---|---|---|
+| 1 · Convite | Com o ID do aplicativo e o do servidor | Cria localmente o endereço de instalação. Abra o link no navegador, confira o servidor e autorize. O convite é para instalar o bot. Convide seu amigo pelo próprio Discord. |
+| 2 · Conferir | Depois de instalar | Consulta a identidade do bot, o tipo e servidor dos canais, a definição de /mesa e a disponibilidade do Gateway. Não altera comandos, envia mensagens ou inicia o jogo. |
+| 3 · Registrar e iniciar | Se /mesa estiver ausente ou desatualizado | Confira os IDs e digite **REGISTRAR** para criar ou atualizar /mesa. Aguarde a mensagem de conexão. |
+| 4 · Iniciar | Se /mesa estiver atual | Conecta o bot sem refazer o registro. Mantenha a janela aberta durante a partida. |
+
+Para as opções 2 a 4, informe também o ID do canal e seu ID de usuário. Pressione Enter para pular os canais extras. Cole o token da seção **Bot** no campo oculto. O assistente não mostra caracteres enquanto você digita. Se só houver um canal, não repita o ID nos campos opcionais.
+
+**Primeiro teste** · Use `/mesa abrir`, escolha seu personagem e mencione a pessoa convidada. Ela usa `/mesa entrar`. Confira uma rolagem e teste a ficha privada. A verificação da opção 2 não comprova permissão de envio nem visibilidade para os jogadores. Para encerrar a etapa, execute o roteiro no fim desta página.
+
+## Configuração manual opcional no PowerShell
 
 Abra o PowerShell dentro da pasta extraída que contém `INICIAR.cmd`. Use o bloco abaixo. Ele solicita os IDs e oculta o token enquanto você digita. Os valores são usados nesta janela. Feche a janela ao terminar.
 

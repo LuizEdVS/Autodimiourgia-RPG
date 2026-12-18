@@ -5,8 +5,8 @@ import { gateway } from './discordGateway.ts'
 import { DiscordTable } from './discordTable.ts'
 import { initialize } from './storage.ts'
 
-export async function discord(target:string,register:boolean) {
-  const {token,config}=configuration(process.env)
+export async function discord(target:string,register:boolean,env=process.env) {
+  const {token,config}=configuration(env)
   const api=new DiscordApi(config,token)
   const url=await api.prepare(register)
   if(register) {
