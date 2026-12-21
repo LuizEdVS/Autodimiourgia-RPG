@@ -66,6 +66,26 @@ O teste de restauração usa dados fictícios em Linux. O iniciador foi validado
 
 A integração não requer a API paga da OpenAI. O teste com o provedor real permanece adiado por custo.
 
+## Etapa 7B · Sistema multijogador dinâmico
+
+**Planejada** · A versão atual continua limitada a dois jogadores.
+
+- [ ] Permitir aventuras solo e grupos de tamanho configurável, inclusive cinco ou mais jogadores. Validar a capacidade antes de definir um limite.
+- [ ] Permitir que o anfitrião convide ou remova participantes durante a campanha. Quem sair poderá voltar com a mesma ficha, inventário, experiência e memórias, sem reiniciar a história.
+- [ ] Integrar chegadas e ausências à narrativa. Entregar a cada novo jogador um resumo que respeite o que seu personagem pode saber.
+- [ ] Ajustar a iniciativa, os turnos, a dificuldade e a divisão de recompensas conforme o grupo ativo. Preservar o resultado das ações já resolvidas.
+- [ ] **Teste de conclusão** · Testar uma aventura solo e uma mesa que cresce de quatro para seis pessoas. Simular saída, remoção e retorno após reinício. Conferir fichas, permissões, ordem dos turnos e segredos.
+
+## Etapa 7C · Participações especiais e direção narrativa secreta
+
+**Planejada** · Depende da gestão de participantes da 7B.
+
+- [ ] Criar convites temporários. Em privado, o anfitrião e o convidado combinam a duração, o momento da saída e se o destino é obrigatório, provável ou evitável. Exigir o consentimento do convidado para um destino imposto ao personagem.
+- [ ] Planejar morte heroica ou trágica, traição, revelação de um vilão, desaparecimento, sequestro, transformação, retorno em outra temporada ou passagem a NPC. Permitir também que as ações da mesa decidam o desfecho.
+- [ ] Criar o agente Diretor Narrativo para coordenar com o Mestre, o Historiador e o agente de NPCs as pistas, os eventos secretos e as consequências. Manter o plano fora das mensagens, resumos e registros públicos.
+- [ ] Distinguir pausa de fim de sessão. Ao concluir a participação, encerrar o acesso temporário e preservar o legado do personagem. Familiares, testemunhas e descendentes poderão reagir ao que souberem.
+- [ ] **Teste de conclusão** · Combinar em privado uma participação de uma sessão com sacrifício heroico obrigatório no final. Pausar e retomar sem antecipar a cena. Verificar que o sacrifício ocorre uma única vez, que o grupo não recebe spoilers e que a sessão seguinte preserva as consequências. Repetir com destino evitável e confirmar que o convidado pode sobreviver.
+
 ## Etapa 08 · Voz e transcrição
 
 - [ ] **Áudio e orçamento.** Se a mesa usar serviços pagos de voz, incluir transcrição e narração nos mesmos limites. Testar com minutos simulados e manter a opção por texto quando acabar o orçamento.
