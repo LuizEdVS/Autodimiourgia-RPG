@@ -9,7 +9,7 @@
    - **5B · Adiada** · Validação da narração e da cobrança com a API real, somente após autorização.
    - **5C · Planejada** · Seleção de fornecedor, autorização e teto global em reais.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
-7. **Em desenvolvimento** · [Bot do Discord](DISCORD.md) com comandos, botões por pedido, vínculo de fichas e canais opcionais. Falta uma partida em servidor real.
+7. **Em desenvolvimento** · [Bot do Discord](DISCORD.md) com comandos, botões por pedido, vínculo de fichas e canais opcionais. Solo e dupla validados no servidor. Falta o teste de quatro a seis pessoas.
 8. Voz com consentimento, controle de custos de áudio e alternativa por texto.
 9. Troca de sistemas e histórias sem misturar mundos.
 10. Relações, reputação, economia e passagem do tempo.
@@ -68,14 +68,16 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 
 ## Etapa 7B · Sistema multijogador dinâmico
 
-**Implementada na versão 0.7.0-beta.5 · Validação no Discord pendente**
+**Versão 0.7.0-beta.6 · Solo validado no Discord · Teste com grupo maior pendente**
 
 - [x] Abrir uma aventura solo ou escolher de 1 a 8 vagas, incluindo o anfitrião. A capacidade foi testada em simulação.
 - [x] Reservar vagas, remover e readmitir participantes. A mesma conta recupera a ficha original, o inventário, o XP e os vínculos da campanha.
 - [x] Registrar chegadas e saídas na história. Resumir efeitos públicos e a cena sem incluir falas, anotações privadas ou planos futuros.
 - [x] Dar uma ação por ficha ativa em cada cena, adaptar dificuldade e dividir XP. Manter os testes resolvidos e a dificuldade de pedidos pendentes.
 - [x] Simular aventura solo, crescimento de quatro para seis, saída, remoção, retorno após reabrir o banco, mesa cheia com oito e migração de uma dupla em pausa.
-- [ ] No servidor de testes, atualizar o comando, jogar solo e passar de quatro para seis contas. Conferir permissões, saída e retorno após reinício, ficha privada, rolagens e resumo.
+- [x] Validar o modo solo no Discord na beta.5. O teste confirmou pausa, retomada, ficha privada, rolagem, XP, resumo e histórico.
+- [x] Na beta.6, adaptar perguntas, falas, consequências e XP ao número de pessoas ativas. Usar `/mesa continuar` após uma pausa e `/mesa reingressar` para voltar com a ficha. Preservar os acontecimentos já registrados.
+- [ ] No servidor, atualizar `/mesa` e passar de quatro para seis contas. Conferir novos comandos, narração, permissões, saída e retorno após reinício, ficha privada, rolagens e resumo.
 
 ## Etapa 7C · Participações especiais e direção narrativa secreta
 

@@ -44,7 +44,7 @@ export async function menu(file:string) {
   }
   let campaign=0,actor=0
   try {
-    console.log('\nAUTODIMIOURGIA RPG   |   0.7.0-beta.5   |   Administração local')
+    console.log('\nAUTODIMIOURGIA RPG   |   0.7.0-beta.6   |   Administração local')
     console.log('Cada ação confirmada é salva automaticamente. Use dados fictícios em demonstrações.')
     for (;;) {
       try {

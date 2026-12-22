@@ -1,6 +1,6 @@
 # Discord solo ou em grupo · O Farol das Marés
 
-A versão 0.7.0-beta.5 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
+A versão 0.7.0-beta.6 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
 
 ## Primeiro, experimente sem uma conta
 
@@ -60,7 +60,9 @@ Os três canais opcionais devem ser de texto, distintos, no mesmo servidor e res
 
 ## Jogar
 
-**Atualização da 7A para a 7B** · Pause a mesa se estiver jogando e desligue a instância antiga com Ctrl+C. No programa atualizado, abra **DISCORD.cmd**, use **3** e confirme com **REGISTRAR**. Use o mesmo banco, canal e anfitrião. Após a conexão, recupere a partida com `/mesa cena` ou `/mesa retomar`. O banco v9 preserva as duplas anteriores. O XP começa a contar a partir da atualização.
+**Atualização para a 7B, beta.6** · Pause a mesa se estiver jogando e desligue a instância antiga com Ctrl+C. No programa atualizado, abra **DISCORD.cmd**, use **3** e confirme com **REGISTRAR**. Use o mesmo banco, canal e anfitrião. Após a conexão, recupere a partida com `/mesa cena` ou `/mesa continuar`. O banco v9 preserva as duplas anteriores. As duplas migradas da 7A começam a acumular XP a partir da migração.
+
+Na beta.6, `/mesa continuar` substitui `/mesa retomar` e `/mesa reingressar` substitui `/mesa retornar`. A partida e as fichas permanecem no mesmo banco.
 
 O anfitrião é o primeiro jogador. Ele controla o convite e pode fechar a mesa. Todos jogam e o programa conduz as cenas. No Discord, digite `/mesa`, selecione o subcomando e preencha os campos exibidos.
 
@@ -70,7 +72,7 @@ O anfitrião é o primeiro jogador. Ele controla o convite e pode fechar a mesa.
 | Anfitrião | `/mesa adicionar jogador:@colega` | Reserva uma vaga durante a aventura. Avise a pessoa no canal. |
 | Anfitrião | `/mesa remover jogador:@colega` | Cancela um convite ou impede o retorno até um novo convite. |
 | Participante | `/mesa sair` | Libera a vaga e cancela apenas o próprio pedido pendente. O anfitrião permanece. |
-| Participante | `/mesa retornar` | Reassume a ficha original se houver vaga ou novo convite após remoção. |
+| Participante | `/mesa reingressar` | Reassume a ficha original se houver vaga ou novo convite após remoção. |
 | Participante ativo | `/mesa grupo` e `/mesa resumo` | Consulta em particular a ordem de entrada e as vagas ou os efeitos públicos recentes e a cena. |
 | Anfitrião | `/mesa abrir personagem:Mar parceiro:@colega` | Aguarda a entrada do parceiro antes de começar, como na 7A. |
 | Pessoa convidada | `/mesa entrar personagem:Sol` | Entra com uma ficha nova e recebe o resumo público da cena. |
@@ -79,7 +81,7 @@ O anfitrião é o primeiro jogador. Ele controla o convite e pode fechar a mesa.
 | Participante ativo | `/mesa cena` | Recupera a pergunta ou o botão atual sem sorteio extra. |
 | Participante ativo | `/mesa ficha` | Responde só a quem pediu, com vida, bônus e XP. |
 | Participante ativo | `/mesa historico` | Mostra os dados e os totais da partida atual ou da última encerrada no canal. Use `pagina` a partir de 13 resultados. |
-| Participante ativo | `/mesa pausar` e `/mesa retomar` | Suspende as ações e continua no mesmo turno. |
+| Participante ativo | `/mesa pausar` e `/mesa continuar` | Suspende as ações e continua no mesmo turno. |
 | Participante ativo | `/mesa fala texto:Vou na frente` | Publica a fala no canal opcional de registro. Não avança o turno. |
 | Anfitrião | `/mesa encerrar confirmacao:ENCERRAR` | Fecha a mesa atual e invalida os botões. Para voltar depois pelo Discord, prefira pausar. |
 
@@ -87,13 +89,15 @@ O jogo também aceita 1, 2 ou 3 em **acao**. O reconhecimento local procura verb
 
 ### Turnos e recompensas
 
+Com uma pessoa ativa, o mestre fala com você no singular. A partir da segunda, passa ao plural. Convites pendentes não contam. O resumo conserva os resultados como foram narrados na época.
+
 Cada personagem ativo age uma vez por cena, na ordem da primeira entrada. O pedido de dado em aberto tem prioridade. Se o último a agir sair, a cena termina assim que todos os demais tiverem jogado. A saída preserva resultados anteriores. Convide o grupo antes da primeira rolagem se quiser que todos joguem a primeira cena.
 
 A dificuldade básica cai 1 ponto no solo, fica igual em dupla e aumenta 1 ponto por trio completo em grupos maiores. Cada cena divide 12 XP entre os ativos no fechamento, arredondando para baixo. Uma ausência não apaga a ficha. Remover alguém da mesa não altera as permissões do canal no Discord.
 
 ## Retomar e proteger a partida
 
-Use **Ctrl+C** para desligar o bot. Reinicie com o mesmo banco, aplicativo, servidor, canal e anfitrião. Use **/mesa cena** ou **/mesa retomar**. Se faltou a resposta de um clique, confira **/mesa historico** antes de tentar de novo. Uma mesa ativa não aparece na retomada local da opção 17. Depois do encerramento antecipado, a partida incompleta fica disponível localmente em pausa.
+Use **Ctrl+C** para desligar o bot. Reinicie com o mesmo banco, aplicativo, servidor, canal e anfitrião. Use **/mesa cena** ou **/mesa continuar**. Se faltou a resposta de um clique, confira **/mesa historico** antes de tentar de novo. Uma mesa ativa não aparece na retomada local da opção 17. Depois do encerramento antecipado, a partida incompleta fica disponível localmente em pausa.
 
 A versão 9 do banco privado registra os IDs usados nos vínculos e na deduplicação, as fichas e a partida. O texto de ação confirmado fica no diário local. Tokens de acesso não entram no banco. As falas enviadas ao canal opcional ficam no Discord. Não digite segredos em ações, nomes ou falas. A criação de uma cópia ocorre no encerramento da mesa com personagens, na conclusão da história e no desligamento normal do bot quando houver alterações. Consulte o [guia de recuperação](RECUPERACAO.md).
 

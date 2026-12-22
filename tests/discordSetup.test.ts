@@ -53,8 +53,12 @@ test('convite restrito ao servidor, sem token, administrador, rede ou início au
 test('verificação só consulta e identifica /mesa ausente, incompleto ou atual',async()=>{
   const stale=structuredClone(command)
   stale.options[0].options[0].type=6
+  const old=structuredClone(command)
+  old.options.find(o=>o.name==='continuar')!.name='retomar'
+  old.options.find(o=>o.name==='reingressar')!.name='retornar'
+  assert.ok(!command.options.some(o=>['retomar','retornar'].includes(o.name)))
   for(const [label,entries] of [
-    ['ausente',[]],['desatualizado',[stale]],['desatualizado',[{...command,options:[]}]],
+    ['ausente',[]],['desatualizado',[old]],['desatualizado',[stale]],['desatualizado',[{...command,options:[]}]],
     ['atual',[{...command,options:command.options.slice().reverse()}]]
   ] as const) {
     const flow=simulate(['2',...base,'s','',dice,'',token],[...entries])

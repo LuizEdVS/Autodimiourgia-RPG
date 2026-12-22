@@ -16,7 +16,7 @@ export const command={
     sub('adicionar','Reservar uma vaga para outra pessoa',target),
     sub('remover','Retirar um participante ou cancelar um convite',target),
     sub('sair','Ausentar-se sem apagar a ficha'),
-    sub('retornar','Voltar com sua ficha original'),
+    sub('reingressar','Voltar à mesa com sua ficha após sair'),
     sub('grupo','Consultar participantes e vagas'),
     sub('resumo','Relembrar a cena em particular'),
     sub('entrar','Aceitar o convite com um personagem',character),
@@ -26,7 +26,7 @@ export const command={
     sub('ficha','Consultar sua própria ficha em resposta privada'),
     sub('historico','Rever apenas os resultados públicos dos dados',optional('pagina','Número da página',4)),
     sub('fala','Autorizar e publicar uma fala no canal de registro',input('texto','Somente esta frase será enviada ao canal de registro')),
-    sub('pausar','Suspender o turno'),sub('retomar','Continuar a partida'),
+    sub('pausar','Suspender o turno'),sub('continuar','Continuar uma partida pausada'),
     sub('encerrar','Fechar a mesa e invalidar seus botões',input('confirmacao','Digite ENCERRAR',8))
   ]
 }
@@ -57,7 +57,7 @@ const title=(text:string)=>safe(clean(text,32)).trim()
 const copies=(channel:string|undefined,content:string)=>channel?[{channel,content}]:[]
 function prompt(s:State):Result {
   if(!s.scene) return {content:'A aventura terminou. Use /mesa historico para conferir os dados.'}
-  if(s.pausa) return {content:'Mesa pausada. Use /mesa retomar.'}
+  if(s.pausa) return {content:'Mesa pausada. Use /mesa continuar.'}
   const intro='**'+s.scene.title+'** · Vez de '+safe(s.hero.nome)+'\n'
   const test=s.pending
   if(test) return {
@@ -171,14 +171,14 @@ export class DiscordTable {
         if(full) return hidden('Mesa lotada. Convites também reservam vagas.')
         this.db.prepare(`INSERT INTO participantes_discord VALUES (?,?,NULL,'convite')
           ON CONFLICT(mesa,usuario) DO UPDATE SET estado='convite'`).run(room.id,targetId)
-        return {content:'Vaga reservada. A pessoa convidada deve usar '+(selected?.ficha?'/mesa retornar.':'/mesa entrar com seu personagem.')}
+        return {content:'Vaga reservada. A pessoa convidada deve usar '+(selected?.ficha?'/mesa reingressar.':'/mesa entrar com seu personagem.')}
       }
-      if(action==='entrar'||action==='retornar') {
+      if(action==='entrar'||action==='reingressar') {
         if(!member||!['convite','ausente'].includes(member.estado)) return invalid()
         if(member.estado==='ausente'&&full) return hidden('Mesa lotada. Aguarde uma vaga.')
         let id=member.ficha
         if(id!==null) {
-          if(action!=='retornar') return hidden('Sua ficha já existe. Use /mesa retornar.')
+          if(action!=='reingressar') return hidden('Sua ficha já existe. Use /mesa reingressar.')
           this.game.setActive(campaign,id,true)
         } else {
           if(action!=='entrar') return hidden('Use /mesa entrar com seu personagem.')
@@ -204,13 +204,14 @@ export class DiscordTable {
         if(leaving.estado!=='ativo') return hidden('Acesso revogado.')
         const departing=s.active.find(h=>h.id===leaving.ficha)!
         const ending=this.game.setActive(campaign,departing.id,false)
-        const line=safe(departing.nome)+' se afasta do grupo em '+s.scene.title+'.'+(ending?' '+ending:'')
+        const line=safe(departing.nome)+' se afasta durante a cena “'+s.scene.title+'”.'+(ending?' '+ending:'')
         this.game.game.record({campanha:campaign,sessao:s.sessao,ator:departing.id,chave:'saida-'+event.id,
           acesso:'mesa',texto:line,cena:{lugar:s.scene.title,data:'Noite da maré',descricao:line}})
         const next=this.game.state(campaign)
         if(!next.scene) this.db.prepare('UPDATE mesas_discord SET encerrada=1 WHERE id=?').run(room.id)
         const view=prompt(next)
-        return {...view,content:line+'\n'+view.content,copies:copies(cfg.narration,line),backup:!next.scene}
+        const hint=action==='sair'&&next.scene?' Para voltar, use /mesa reingressar.':''
+        return {...view,content:line+hint+'\n'+view.content,copies:copies(cfg.narration,line),backup:!next.scene}
       }
       if(action==='grupo') return hidden(s.active.map(h=>safe(h.nome)).join(' → ')+
         '\nAtivos '+s.active.length+'/'+room.limite+' · Convites '+reserved)
@@ -220,9 +221,9 @@ export class DiscordTable {
       if(action==='cena') return prompt(s)
       if(action==='pausar') {
         this.game.pause(campaign,true)
-        return {content:'Mesa pausada. As ações e os dados estão suspensos.'}
+        return {content:'Mesa pausada. As ações e os dados estão suspensos. Use /mesa continuar.'}
       }
-      if(action==='retomar') {
+      if(action==='continuar') {
         this.game.pause(campaign,false)
         return prompt(this.game.state(campaign))
       }

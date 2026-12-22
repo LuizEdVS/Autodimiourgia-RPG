@@ -38,7 +38,7 @@ function reserve(game:Lighthouse,id:number,key:string,apiKey:string) {
       return
     const scene=scenes[check.etapa]
     const input=JSON.stringify({
-      cena:scene.intro,anterior:s.history.at(-2)?.efeito,heroi:check.ficha===s.heroes[0].id?'guia':'piloto',
+      cena:scene.intro(s.active.length===1),anterior:s.history.at(-2)?.efeito,heroi:check.ficha===s.heroes[0].id?'guia':'piloto',
       manobra:scene.options[skills.indexOf(check.pericia)],
       intencao:check.acao,resultado:receipt(check),consequencia:check.efeito,
       proximaCena:s.scene?.title??'fim',ultimoTurno:!s.scene

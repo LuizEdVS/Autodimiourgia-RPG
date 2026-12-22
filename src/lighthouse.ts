@@ -8,21 +8,24 @@ export type Skill=typeof skills[number]
 export const scenes=[
   {
     title:'O cais sem sombra',
-    intro:'Cada vez que a luz do farol pisca, um barco desaparece. A barqueira Iara segura um remo partido. “Meu filho está no último barco. O sino tocou debaixo da água.” Como vocês chegam à torre?',
+    intro:(solo:boolean)=>'Cada vez que a luz do farol pisca, um barco desaparece. A barqueira Iara segura um remo partido. “Meu filho está no último barco. O sino tocou debaixo da água.” '+
+      (solo?'Como você chega à torre?':'Como vocês chegam à torre?'),
     options:['Ler as marcas de maré','Lançar uma corda até a escada','Pedir a Iara a rota pelo canal'],
     wins:['As marcas revelam degraus sob a espuma.','A corda se prende à torre e abre uma travessia.','Iara desenha a passagem segura no sal do cais.'],
     losses:['Uma onda apaga as marcas.','A corda arrebenta contra os recifes.','Iara tenta falar, mas o sino abafa a resposta.']
   },
   {
     title:'O vigia de sal',
-    intro:'Na escada, um vigia de sal arrasta uma âncora. “Ninguém sobe enquanto a chama estiver acesa.” Correntes sustentam a armadura. Como vocês passam?',
+    intro:(solo:boolean)=>'Na escada, um vigia de sal arrasta uma âncora. “Ninguém sobe enquanto a chama estiver acesa.” Correntes sustentam a armadura. '+
+      (solo?'Como você passa?':'Como vocês passam?'),
     options:['Achar o elo fraco','Aparar a âncora e cortar uma corrente','Convencer o vigia a baixar a guarda'],
     wins:['Um toque no fecho certo desfaz uma corrente.','A lâmina rompe um elo e a âncora oscila.','O vigia hesita e solta uma corrente.'],
     losses:['A ferrugem escondia um segundo fecho.','A âncora atravessa a defesa.','O vigia cerra os punhos e avança.']
   },
   {
     title:'A lente afogada',
-    intro:'Dentro da lente, barcos minúsculos batem contra o vidro. O menino de Iara encosta a mão no cristal. “Apontem a luz para o mar!” O que vocês fazem?',
+    intro:(solo:boolean)=>'Dentro da lente, barcos minúsculos batem contra o vidro. O menino de Iara encosta a mão no cristal. '+
+      (solo?'“Aponte a luz para o mar!” O que você faz?':'“Apontem a luz para o mar!” O que vocês fazem?'),
     options:['Decifrar os símbolos da lente','Girar a manivela emperrada','Guiar os barcos com a voz'],
     wins:['Um símbolo se acende na direção do porto.','A lente gira para a enseada.','Uma fila de velas segue o som da voz.'],
     losses:['Um símbolo falso projeta a luz contra a parede.','A manivela escapa das mãos.','O vento engole o chamado.']
@@ -48,17 +51,20 @@ function outcome(test:Check,history:Check[]) {
   const won=success(test)
   const repeat=history.some(r=>r.etapa===test.etapa && r.pericia===test.pericia && success(r))
   const effect=repeat
-    ? (won?'O reforço consolida o avanço do grupo.':'A tentativa falha, mas o avanço anterior se mantém.')
+    ? (won?'A manobra reforça o avanço anterior.':'A tentativa falha, mas o avanço anterior se mantém.')
     : (won?scene.wins:scene.losses)[skills.indexOf(test.pericia)]
   return effect+(test.etapa===1&&!won?' O contra-ataque custa 1 de vida.':'')
 }
 
-function conclusion(stage:number,history:Check[]) {
+function conclusion(stage:number,history:Check[],solo:boolean) {
   const attempts=history.filter(r=>r.etapa===stage)
   const won=attempts.some(success)
-  if(stage===0) return won?'O grupo chega a tempo de surpreender o vigia.':'A maré empurra o grupo até a torre. O vigia já está à espera.'
+  if(stage===0) {
+    if(won) return (solo?'Você chega':'O grupo chega')+' a tempo de surpreender o vigia.'
+    return (solo?'A maré empurra você':'A maré empurra o grupo')+' até a torre. O vigia já está à espera.'
+  }
   if(stage===1) return attempts.every(success)?'Livre da armadura, o vigia entrega a chave da lente.':
-    'O grupo escapa pela escotilha, perseguido pelo vigia.'
+    (solo?'Você escapa pela escotilha com o vigia no seu encalço.':'O grupo escapa pela escotilha, perseguido pelo vigia.')
   if(!won) return 'A luz se apaga. Iara guarda a lente, onde ainda ecoam as vozes dos barcos.'
   return history.filter(success).length*3>=history.length*2
     ? 'Todos os barcos voltam. Iara abraça o filho e o sino finalmente se cala.'
@@ -84,7 +90,7 @@ export class Lighthouse {
       const session=this.game.scene(id).sessao
       this.db.prepare('INSERT INTO farol(campanha,sessao,teto) VALUES (?,?,?)').run(id,session,limit)
       names.forEach(name=>this.addHero(id,name))
-      this.db.prepare('UPDATE cenas SET lugar=?,descricao=? WHERE campanha=?').run(scenes[0].title,scenes[0].intro,id)
+      this.db.prepare('UPDATE cenas SET lugar=?,descricao=? WHERE campanha=?').run(scenes[0].title,scenes[0].intro(names.length===1),id)
       return id
     })
   }
@@ -119,7 +125,8 @@ export class Lighthouse {
     const xp=Math.floor(12/active.length)
     this.db.prepare('UPDATE equipe SET xp=xp+? WHERE campanha=? AND ativo=1').run(xp,id)
     this.db.prepare('UPDATE farol SET etapa=etapa+1 WHERE campanha=?').run(id)
-    return conclusion(stage,history)+' Cada participante ativo recebe '+xp+' XP.'
+    const solo=active.length===1
+    return conclusion(stage,history,solo)+(solo?' Você recebe ':' Cada participante ativo recebe ')+xp+' XP.'
   }
   state(id:number) {
     const run=this.db.prepare('SELECT * FROM farol WHERE campanha=?').get(id) as Run|undefined
@@ -128,8 +135,9 @@ export class Lighthouse {
       JOIN fichas f ON f.id=e.ficha WHERE e.campanha=? ORDER BY iniciativa`).all(id) as Hero[]
     const rows=this.db.prepare('SELECT * FROM testes_farol WHERE campanha=? ORDER BY turno').all(id) as Check[]
     const history=rows.slice(0,run.turno)
-    const scene=scenes[run.etapa]
     const active=heroes.filter(h=>h.ativo)
+    const current=scenes[run.etapa]
+    const scene=current && {...current,intro:current.intro(active.length===1)}
     const previous=history.filter(r=>r.etapa===run.etapa-1)
     const played=new Set(history.filter(r=>r.etapa===run.etapa).map(r=>r.ficha))
     const waiting=active.filter(h=>!played.has(h.id))
