@@ -52,7 +52,7 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
   if(mode==='17') {
     id=await choose(db.prepare(`SELECT c.id,c.nome,f.turno,coalesce(o.simulado,0) AS simulacao FROM campanhas c JOIN farol f
       ON f.campanha=c.id LEFT JOIN orcamentos o ON o.campanha=c.id
-      WHERE f.turno<6 AND NOT EXISTS (SELECT 1 FROM mesas_discord d WHERE d.campanha=c.id AND d.encerrada=0) ORDER BY c.id`).all(),'Aventura')
+      WHERE f.etapa<3 AND NOT EXISTS (SELECT 1 FROM mesas_discord d WHERE d.campanha=c.id AND d.encerrada=0) ORDER BY c.id`).all(),'Aventura')
     console.log(new Sessions(db).summary(id))
     const run=game.state(id)
     const plan=budget(db,id,run.sessao)
@@ -106,10 +106,10 @@ export async function adventureMenu(db:DatabaseSync,ask:Ask,choose:Choose,mode:s
       console.log('\nFim da aventura · Abra a campanha em 2 e consulte o diário em 6.')
       return
     }
-    if(!s.pausa && shown!==Math.floor(s.turno/2)) {
-      shown=Math.floor(s.turno/2)
+    if(!s.pausa && shown!==s.etapa) {
+      shown=s.etapa
       console.log('\nCena '+(shown+1)+'/3 · '+s.scene.title+'\n'+s.scene.intro)
-      if(s.turno%2) console.log('Última ação · '+s.history.at(-1)!.efeito)
+      if(s.history.at(-1)?.etapa===s.etapa) console.log('Última ação · '+s.history.at(-1)!.efeito)
     }
     const hero=s.hero
     if(s.pausa) console.log('Em pausa. Somente voltar e sair têm efeito.')

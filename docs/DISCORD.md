@@ -1,6 +1,6 @@
-# Discord em dupla · O Farol das Marés
+# Discord solo ou em grupo · O Farol das Marés
 
-A versão 0.7.0-beta.4 usa o chat da chamada ou um canal de texto da mesma comunidade. Os dois jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
+A versão 0.7.0-beta.5 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
 
 ## Primeiro, experimente sem uma conta
 
@@ -12,7 +12,7 @@ No Discord, clique no **+** da barra de servidores. Escolha criar um servidor pa
 
 1. Crie uma aplicação exclusiva para a mesa no [portal do Discord](https://discord.com/developers/applications). Copie o **Application ID**. Na seção **Bot**, obtenha o token em um computador de confiança. Nunca envie o token ao chat, ao GitHub ou aos jogadores. Se ele for exposto, gere um novo.
 2. Em **Installation**, configure **Guild Install** com os escopos `bot` e `applications.commands`. Permita ver o canal e enviar mensagens. Não é preciso dar permissão de administrador ou habilitar intents privilegiadas. Deixe **Interactions Endpoint URL** vazio para receber os comandos pelo Gateway.
-3. Use o convite da opção **1** do assistente abaixo ou o link de instalação da aplicação para adicioná-la a um servidor em que você possa gerenciar aplicativos. Restrinja o canal de teste aos dois jogadores e ao bot. Confira se os jogadores podem usar comandos de aplicativos. Outras pessoas que enxergam esse canal também enxergam as respostas públicas da mesa.
+3. Use o convite da opção **1** do assistente abaixo ou o link de instalação da aplicação para adicioná-la a um servidor em que você possa gerenciar aplicativos. Restrinja o canal de teste aos jogadores e ao bot. Confira se os jogadores podem usar comandos de aplicativos. Outras pessoas que enxergam esse canal também enxergam as respostas públicas da mesa.
 4. Ative o modo desenvolvedor nas configurações avançadas do Discord. Copie os IDs do servidor, do canal da mesa e da conta que abrirá a partida. Para tentar usar o chat da chamada, copie o ID do canal de voz. Se o servidor bloquear comandos ali, use um canal de texto comum.
 5. Convide a segunda pessoa para o servidor. Só o computador que executa o bot precisa do programa, de Node.js 24.12 ou superior e das configurações abaixo. Mantenha uma única instância do bot em execução.
 
@@ -60,31 +60,46 @@ Os três canais opcionais devem ser de texto, distintos, no mesmo servidor e res
 
 ## Jogar
 
-O anfitrião é o primeiro jogador. Ele controla o convite e pode fechar a mesa. Ambos jogam e o programa conduz as cenas. No Discord, digite `/mesa`, selecione o subcomando e preencha os campos exibidos.
+**Atualização da 7A para a 7B** · Pause a mesa se estiver jogando e desligue a instância antiga com Ctrl+C. No programa atualizado, abra **DISCORD.cmd**, use **3** e confirme com **REGISTRAR**. Use o mesmo banco, canal e anfitrião. Após a conexão, recupere a partida com `/mesa cena` ou `/mesa retomar`. O banco v9 preserva as duplas anteriores. O XP começa a contar a partir da atualização.
+
+O anfitrião é o primeiro jogador. Ele controla o convite e pode fechar a mesa. Todos jogam e o programa conduz as cenas. No Discord, digite `/mesa`, selecione o subcomando e preencha os campos exibidos.
 
 | Quem | Comando | O que acontece |
 |---|---|---|
-| Anfitrião | `/mesa abrir personagem:Mar parceiro:@colega` | Convida uma pessoa específica e assume a ficha de guia. |
-| Pessoa convidada | `/mesa entrar personagem:Sol` | Aceita o convite e assume a ficha de piloto. O grupo vê a primeira cena. |
+| Anfitrião | `/mesa abrir personagem:Mar limite:6` | Começa imediatamente. O limite opcional inclui o anfitrião e vai de 1 a 8. Sem limite explícito, são 8 vagas. |
+| Anfitrião | `/mesa adicionar jogador:@colega` | Reserva uma vaga durante a aventura. Avise a pessoa no canal. |
+| Anfitrião | `/mesa remover jogador:@colega` | Cancela um convite ou impede o retorno até um novo convite. |
+| Participante | `/mesa sair` | Libera a vaga e cancela apenas o próprio pedido pendente. O anfitrião permanece. |
+| Participante | `/mesa retornar` | Reassume a ficha original se houver vaga ou novo convite após remoção. |
+| Participante ativo | `/mesa grupo` e `/mesa resumo` | Consulta em particular a ordem de entrada e as vagas ou os efeitos públicos recentes e a cena. |
+| Anfitrião | `/mesa abrir personagem:Mar parceiro:@colega` | Aguarda a entrada do parceiro antes de começar, como na 7A. |
+| Pessoa convidada | `/mesa entrar personagem:Sol` | Entra com uma ficha nova e recebe o resumo público da cena. |
 | Pessoa da vez | `/mesa acao texto:Examino as marcas da maré` | O bot propõe a perícia e exibe **Rolar d20**. Só a conta da vez pode clicar. |
 | Pessoa da vez | `/mesa corrigir` | Invalida o botão antes da rolagem e permite escolher de novo. |
-| Ambos | `/mesa cena` | Recupera a pergunta ou o botão atual sem sorteio extra. |
-| Ambos | `/mesa ficha` | Responde só a quem pediu, com a própria vida e os bônus. |
-| Ambos | `/mesa historico` | Mostra os dados e os totais da partida atual ou da última encerrada no canal. |
-| Ambos | `/mesa pausar` e `/mesa retomar` | Suspende as ações e continua no mesmo turno. |
-| Ambos | `/mesa fala texto:Vou na frente` | Publica a fala no canal opcional de registro. Não avança o turno. |
+| Participante ativo | `/mesa cena` | Recupera a pergunta ou o botão atual sem sorteio extra. |
+| Participante ativo | `/mesa ficha` | Responde só a quem pediu, com vida, bônus e XP. |
+| Participante ativo | `/mesa historico` | Mostra os dados e os totais da partida atual ou da última encerrada no canal. Use `pagina` a partir de 13 resultados. |
+| Participante ativo | `/mesa pausar` e `/mesa retomar` | Suspende as ações e continua no mesmo turno. |
+| Participante ativo | `/mesa fala texto:Vou na frente` | Publica a fala no canal opcional de registro. Não avança o turno. |
 | Anfitrião | `/mesa encerrar confirmacao:ENCERRAR` | Fecha a mesa atual e invalida os botões. Para voltar depois pelo Discord, prefira pausar. |
 
 O jogo também aceita 1, 2 ou 3 em **acao**. O reconhecimento local procura verbos em português. Em caso de ambiguidade, escolha a manobra pelo número. O jogo segue as três cenas e os três finais do [guia do Farol](FAROL.md).
+
+### Turnos e recompensas
+
+Cada personagem ativo age uma vez por cena, na ordem da primeira entrada. O pedido de dado em aberto tem prioridade. Se o último a agir sair, a cena termina assim que todos os demais tiverem jogado. A saída preserva resultados anteriores. Convide o grupo antes da primeira rolagem se quiser que todos joguem a primeira cena.
+
+A dificuldade básica cai 1 ponto no solo, fica igual em dupla e aumenta 1 ponto por trio completo em grupos maiores. Cada cena divide 12 XP entre os ativos no fechamento, arredondando para baixo. Uma ausência não apaga a ficha. Remover alguém da mesa não altera as permissões do canal no Discord.
 
 ## Retomar e proteger a partida
 
 Use **Ctrl+C** para desligar o bot. Reinicie com o mesmo banco, aplicativo, servidor, canal e anfitrião. Use **/mesa cena** ou **/mesa retomar**. Se faltou a resposta de um clique, confira **/mesa historico** antes de tentar de novo. Uma mesa ativa não aparece na retomada local da opção 17. Depois do encerramento antecipado, a partida incompleta fica disponível localmente em pausa.
 
-A versão 8 do banco privado registra os IDs usados nos vínculos e na deduplicação, as fichas e a partida. O texto de ação confirmado fica no diário local. Tokens de acesso não entram no banco. As falas enviadas ao canal opcional ficam no Discord. Não digite segredos em ações, nomes ou falas. A criação de uma cópia ocorre no encerramento da mesa com personagens, na conclusão da história e no desligamento normal do bot quando houver alterações. Consulte o [guia de recuperação](RECUPERACAO.md).
+A versão 9 do banco privado registra os IDs usados nos vínculos e na deduplicação, as fichas e a partida. O texto de ação confirmado fica no diário local. Tokens de acesso não entram no banco. As falas enviadas ao canal opcional ficam no Discord. Não digite segredos em ações, nomes ou falas. A criação de uma cópia ocorre no encerramento da mesa com personagens, na conclusão da história e no desligamento normal do bot quando houver alterações. Consulte o [guia de recuperação](RECUPERACAO.md).
 
 ## Validação que falta em servidor real
 
+- Jogar uma aventura solo. Abrir outra com seis vagas e passar de quatro para seis participantes. Testar saída, remoção, reinício, novo convite e retorno. Conferir XP, histórico e ordem dos turnos.
 - Conferir que o comando aparece e o bot consegue responder no canal escolhido.
 - Usar duas contas. Tentar o botão de outra pessoa, pausar antes do clique, reiniciar o bot e recuperar o mesmo teste.
 - Conferir que o resultado aparece uma vez, que a ficha é privada e que os canais opcionais recebem apenas os dados escolhidos.

@@ -23,7 +23,7 @@ Estas cópias abrangem fichas, itens, relações, lembranças, eventos, notas, p
 3. Abra `Autodimiourgia RPG/INICIAR.cmd` dentro do destino. Confira o caminho do banco exibido na abertura. No Linux ou macOS, abra o terminal na nova pasta do programa e rode `node src/cli.ts mesa`.
 4. Use **2** e **19** para comparar a última cena. Confira uma ficha, o diário e os vínculos familiares. Em uma partida do Farol, use **17**. A partida restaurada segue independente da original. Na versão 8, o orçamento e as reservas também voltam ao estado da cópia. Uma cópia antiga desconhece chamadas posteriores. Confira o extrato do provedor antes de usar uma API paga.
 
-A restauração aceita pacotes v6, v7 e v8. O destino recebe uma cópia do programa de execução da instalação em uso e uma nova pasta irmã `RPG IA`. A instalação recuperada usa essa pasta mesmo se a variável `AUTODIMIOURGIA_DATA_DIR` apontar para o banco antigo. O marcador local `.restaurada.local.json` mantém essa separação. Arquivos de desenvolvimento e credenciais ficam fora da instalação recuperada.
+A restauração aceita pacotes v6, v7, v8 e v9. O destino recebe uma cópia do programa de execução da instalação em uso e uma nova pasta irmã `RPG IA`. A instalação recuperada usa essa pasta mesmo se a variável `AUTODIMIOURGIA_DATA_DIR` apontar para o banco antigo. O marcador local `.restaurada.local.json` mantém essa separação. Arquivos de desenvolvimento e credenciais ficam fora da instalação recuperada.
 
 Use apenas cópias de origem confiável. O SHA-256 detecta divergência entre banco e manifesto, mas alguém com acesso aos dois pode alterar ambos. Uma falha de disco durante a restauração pode deixar arquivos parciais no destino. Corrija a causa e tente em outra pasta vazia.
 
@@ -39,6 +39,6 @@ Com Node.js 24.12 ou superior disponível no terminal, também funciona `node sr
 
 ## Antes da migração de bancos v1 a v7
 
-A primeira abertura com a versão 0.7.0-beta.3 cria em `backups` um arquivo `antes-v8-…db` no formato anterior. O programa ensaia a migração em uma segunda cópia e compara os valores das colunas antigas. Só então aplica as mudanças ao banco em uma transação. Uma divergência interrompe a atualização.
+A primeira abertura com a versão 0.7.0-beta.5 em um banco anterior cria em `backups` um arquivo `antes-v9-…db` no formato anterior. O programa ensaia a migração em uma segunda cópia e compara os valores das colunas antigas. Só então aplica as mudanças ao banco em uma transação. Uma divergência interrompe a atualização.
 
 O arquivo anterior é um banco para uso com a versão antiga. Para voltar a ela, instale aquela versão em outra pasta, com o programa fechado. Crie uma pasta irmã vazia `RPG IA`, copie para lá o arquivo anterior com o nome `autodimiourgia.db` e confirme que a configuração de dados aponta para essa nova pasta antes de abrir. A opção **21** lista somente os pacotes com manifesto.

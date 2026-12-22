@@ -79,7 +79,7 @@ export class Campaigns {
     return atomic(db,()=>{
       const current=this.scene(campaign)
       if (current.sessao!==expectedSession) throw Error('Sessão desatualizada.')
-      if (db.prepare('SELECT 1 FROM farol WHERE campanha=? AND turno<6').get(campaign))
+      if (db.prepare('SELECT 1 FROM farol WHERE campanha=? AND etapa<3').get(campaign))
         throw Error('Conclua O Farol das Marés antes de avançar a sessão.')
       const season=Number(current.temporada)+(newSeason?1:0)
       if(newSeason) db.prepare('INSERT INTO temporadas VALUES (?,?)').run(campaign,season)

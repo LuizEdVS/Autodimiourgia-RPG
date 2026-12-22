@@ -53,7 +53,7 @@ A versão 0.7.0-beta.3 passou nos testes com respostas simuladas. A opção **23
 
 O teste de restauração usa dados fictícios em Linux. O iniciador foi validado no Windows na etapa 07. A validação paga da etapa 5B permanece pendente.
 
-## Etapa 07 · Discord em validação
+## Etapa 7A · Discord em dupla
 
 - [x] Oferecer o assistente `DISCORD.cmd` para gerar um convite, conferir o bot e os canais, detectar /mesa incompleto e registrar o comando com confirmação. Cobrir os caminhos com testes simulados sem expor o token.
 
@@ -61,20 +61,21 @@ O teste de restauração usa dados fictícios em Linux. O iniciador foi validado
 - [x] Rejeitar respostas atrasadas, cliques repetidos e tentativas de terceiros. Testar pausa e reinício.
 - [x] Verificar isolamento da ficha e de notas, narração, histórico e envio explícito de falas.
 - [x] Testar reconexão do Gateway e perda de resposta. Exercitar HTTP e WebSocket em rede local.
-- [ ] Executar o roteiro do guia do Discord em um servidor autorizado com duas contas reais.
+- [x] Funcionamento da mesa em dupla confirmado pelo responsável no servidor de teste.
 - [x] Confirmar a execução do iniciador no Windows pelo GitHub Actions. Após corrigir a limpeza dos bancos temporários, passaram 89 testes no Windows e 88 no Linux (um exclusivo do Windows).
 
 A integração não requer a API paga da OpenAI. O teste com o provedor real permanece adiado por custo.
 
 ## Etapa 7B · Sistema multijogador dinâmico
 
-**Planejada** · A versão atual continua limitada a dois jogadores.
+**Implementada na versão 0.7.0-beta.5 · Validação no Discord pendente**
 
-- [ ] Permitir aventuras solo e grupos de tamanho configurável, inclusive cinco ou mais jogadores. Validar a capacidade antes de definir um limite.
-- [ ] Permitir que o anfitrião convide ou remova participantes durante a campanha. Quem sair poderá voltar com a mesma ficha, inventário, experiência e memórias, sem reiniciar a história.
-- [ ] Integrar chegadas e ausências à narrativa. Entregar a cada novo jogador um resumo que respeite o que seu personagem pode saber.
-- [ ] Ajustar a iniciativa, os turnos, a dificuldade e a divisão de recompensas conforme o grupo ativo. Preservar o resultado das ações já resolvidas.
-- [ ] **Teste de conclusão** · Testar uma aventura solo e uma mesa que cresce de quatro para seis pessoas. Simular saída, remoção e retorno após reinício. Conferir fichas, permissões, ordem dos turnos e segredos.
+- [x] Abrir uma aventura solo ou escolher de 1 a 8 vagas, incluindo o anfitrião. A capacidade foi testada em simulação.
+- [x] Reservar vagas, remover e readmitir participantes. A mesma conta recupera a ficha original, o inventário, o XP e os vínculos da campanha.
+- [x] Registrar chegadas e saídas na história. Resumir efeitos públicos e a cena sem incluir falas, anotações privadas ou planos futuros.
+- [x] Dar uma ação por ficha ativa em cada cena, adaptar dificuldade e dividir XP. Manter os testes resolvidos e a dificuldade de pedidos pendentes.
+- [x] Simular aventura solo, crescimento de quatro para seis, saída, remoção, retorno após reabrir o banco, mesa cheia com oito e migração de uma dupla em pausa.
+- [ ] No servidor de testes, atualizar o comando, jogar solo e passar de quatro para seis contas. Conferir permissões, saída e retorno após reinício, ficha privada, rolagens e resumo.
 
 ## Etapa 7C · Participações especiais e direção narrativa secreta
 

@@ -53,7 +53,7 @@ export class DiscordApi {
   async #request(path:string,body?:unknown,callback=false):Promise<any> {
     const headers:Record<string,string>={
       'Content-Type':'application/json',
-      'User-Agent':'DiscordBot (https://github.com/LuizEdVS/Autodimiourgia-RPG, 0.7.0-beta.4)'
+      'User-Agent':'DiscordBot (https://github.com/LuizEdVS/Autodimiourgia-RPG, 0.7.0-beta.5)'
     }
     if(!callback) headers.Authorization='Bot '+this.#token
     const deadline=Date.now()+(callback?2400:12000)

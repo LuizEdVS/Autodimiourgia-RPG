@@ -15,7 +15,7 @@ export const scenes=[
   },
   {
     title:'O vigia de sal',
-    intro:'Na escada, um vigia de sal arrasta uma âncora. “Ninguém sobe enquanto a chama estiver acesa.” Duas correntes sustentam a armadura. Como vocês passam?',
+    intro:'Na escada, um vigia de sal arrasta uma âncora. “Ninguém sobe enquanto a chama estiver acesa.” Correntes sustentam a armadura. Como vocês passam?',
     options:['Achar o elo fraco','Aparar a âncora e cortar uma corrente','Convencer o vigia a baixar a guarda'],
     wins:['Um toque no fecho certo desfaz uma corrente.','A lâmina rompe um elo e a âncora oscila.','O vigia hesita e solta uma corrente.'],
     losses:['A ferrugem escondia um segundo fecho.','A âncora atravessa a defesa.','O vigia cerra os punhos e avança.']
@@ -29,11 +29,11 @@ export const scenes=[
   }
 ]
 export type Check={
-  campanha:number, ficha:number, turno:number, pedido:string, acao:string, pericia:Skill,
+  campanha:number, ficha:number, turno:number,etapa:number, pedido:string, acao:string, pericia:Skill,
   bonus:number, dificuldade:number, dado:number|null, efeito:string|null, narracao:string|null
 }
-type Run={campanha:number,sessao:number,turno:number,pausa:number,teto:number,chamadas:number}
-type Hero={id:number,nome:string,vida:number} & Record<Skill,number>
+type Run={campanha:number,sessao:number,turno:number,etapa:number,pausa:number,teto:number,chamadas:number}
+type Hero={id:number,nome:string,vida:number,ativo:number,xp:number} & Record<Skill,number>
 export function success(row:Check) {
   return row.dado!==null && row.dado+row.bonus>=row.dificuldade
 }
@@ -44,33 +44,25 @@ export function receipt(row:Check) {
 }
 
 function outcome(test:Check,history:Check[]) {
-  const scene=scenes[Math.floor(test.turno/2)]
+  const scene=scenes[test.etapa]
   const won=success(test)
-  let effect=(won?scene.wins:scene.losses)[skills.indexOf(test.pericia)]
-  // Se ambos fizerem a mesma manobra, mostrar o que o segundo acrescentou.
-  const previous=history.at(-1)
-  if(test.turno%2 && previous?.pericia===test.pericia && success(previous)) {
-    const followUp=[
-      ['O caminho é confirmado. Iara amarra o barco no último degrau.','Uma onda quase derruba a dupla, mas o caminho já está aberto.'],
-      ['O último elo cede e a âncora cai no chão.','O vigia protege o último elo com o corpo.'],
-      ['Uma segunda faixa de luz abre caminho para os barcos.','A luz vacila, mas o primeiro feixe continua firme.']
-    ]
-    effect=followUp[Math.floor(test.turno/2)][won?0:1]
-  }
-  const wins=history.filter(success).length+Number(won)
-  if(test.turno===1) effect+=wins?' A dupla chega a tempo de surpreender o vigia.':' A maré os empurra até a torre. O vigia já os espera.'
-  if(test.turno===2 || test.turno===3) {
-    const chains=2-history.slice(2).filter(success).length-Number(won)
-    effect+=(won?'':' O contra-ataque custa 1 de vida.')+' Correntes restantes — '+chains+'.'
-    if(test.turno===3) effect+=chains?' A dupla escapa pela escotilha, perseguida pelo vigia.':' Livre da armadura, o vigia entrega a chave da lente.'
-  }
-  if(test.turno===5) {
-    const rescued=history.slice(4).some(success)||won
-    effect+=!rescued?' A luz se apaga. Iara guarda a lente, onde ainda ecoam as vozes dos barcos.':
-      wins>=4?' Todos os barcos voltam. Iara abraça o filho e o sino finalmente se cala.':
-      ' O barco do menino alcança o cais. As outras velas continuam presas no vidro.'
-  }
-  return effect
+  const repeat=history.some(r=>r.etapa===test.etapa && r.pericia===test.pericia && success(r))
+  const effect=repeat
+    ? (won?'O reforço consolida o avanço do grupo.':'A tentativa falha, mas o avanço anterior se mantém.')
+    : (won?scene.wins:scene.losses)[skills.indexOf(test.pericia)]
+  return effect+(test.etapa===1&&!won?' O contra-ataque custa 1 de vida.':'')
+}
+
+function conclusion(stage:number,history:Check[]) {
+  const attempts=history.filter(r=>r.etapa===stage)
+  const won=attempts.some(success)
+  if(stage===0) return won?'O grupo chega a tempo de surpreender o vigia.':'A maré empurra o grupo até a torre. O vigia já está à espera.'
+  if(stage===1) return attempts.every(success)?'Livre da armadura, o vigia entrega a chave da lente.':
+    'O grupo escapa pela escotilha, perseguido pelo vigia.'
+  if(!won) return 'A luz se apaga. Iara guarda a lente, onde ainda ecoam as vozes dos barcos.'
+  return history.filter(success).length*3>=history.length*2
+    ? 'Todos os barcos voltam. Iara abraça o filho e o sino finalmente se cala.'
+    : 'O barco do menino alcança o cais. As outras velas continuam presas no vidro.'
 }
 
 export class Lighthouse {
@@ -82,34 +74,70 @@ export class Lighthouse {
     this.game=new Campaigns(db)
     this.#die=die
   }
-  create(first:string,second:string,limit=0) {
-    const names=[first.trim(),second.trim()]
-    if(names.some(n=>!n || n.length>32 || /[\p{Cc}\p{Cf}]/u.test(n)) || names[0].toLowerCase()===names[1].toLowerCase())
+  create(first:string,second?:string,limit=0) {
+    const names=[first.trim(),...(second===undefined?[]:[second.trim()])]
+    if(names.some(n=>!n || n.length>32 || /[\p{Cc}\p{Cf}]/u.test(n)) || names[0].toLowerCase()===names[1]?.toLowerCase())
       throw Error('Use dois nomes diferentes de até 32 caracteres.')
     if(!Number.isInteger(limit)||limit<0||limit>6) throw Error('Escolha de 0 a 6 chamadas.')
     return atomic(this.db,()=>{
       const id=this.game.create('O Farol das Marés · '+names.join(' e '),'Costa de Vidro','Farol d20','1')
       const session=this.game.scene(id).sessao
       this.db.prepare('INSERT INTO farol(campanha,sessao,teto) VALUES (?,?,?)').run(id,session,limit)
-      names.forEach((name,i)=>{
-        const hero=this.game.character(id,this.game.player(name),name,3)
-        this.db.prepare('INSERT INTO equipe VALUES (?,?,?,?,?,?)').run(id,hero,i,...(i?[1,3,2]:[3,1,2]))
-      })
+      names.forEach(name=>this.addHero(id,name))
       this.db.prepare('UPDATE cenas SET lugar=?,descricao=? WHERE campanha=?').run(scenes[0].title,scenes[0].intro,id)
       return id
     })
   }
+  addHero(id:number,name:string) {
+    return atomic(this.db,()=>{
+      const s=this.state(id)
+      if(!s.scene||!name.trim()||name.length>32||/[\p{Cc}\p{Cf}]/u.test(name)||
+        s.heroes.some(h=>h.nome.toLowerCase()===name.trim().toLowerCase())) throw Error('Nome ou aventura inválida.')
+      const i=s.heroes.length
+      const hero=this.game.character(id,this.game.player(name.trim()),name.trim(),3)
+      const bonuses=[[3,1,2],[1,3,2],[2,1,3]][i%3]
+      this.db.prepare('INSERT INTO equipe(campanha,ficha,iniciativa,investigar,agir,convencer) VALUES (?,?,?,?,?,?)')
+        .run(id,hero,i,...bonuses)
+      return hero
+    })
+  }
+  // Um teste já solicitado mantém a vez e a dificuldade, mesmo quando a formação muda.
+  setActive(id:number,actor:number,active:boolean) {
+    return atomic(this.db,()=>{
+      const s=this.state(id)
+      if(!s.scene||!s.heroes.some(h=>h.id===actor&&Boolean(h.ativo)!==active)||(!active&&s.active.length===1))
+        throw Error('Mudança de grupo inválida.')
+      this.db.prepare('UPDATE equipe SET ativo=? WHERE campanha=? AND ficha=?').run(Number(active),id,actor)
+      if(active) return ''
+      this.db.prepare('DELETE FROM testes_farol WHERE campanha=? AND ficha=? AND dado IS NULL').run(id,actor)
+      const after=this.state(id)
+      return after.waiting.length?'':this.finish(id,s.etapa,s.history,after.active)
+    })
+  }
+  private finish(id:number,stage:number,history:Check[],active:Hero[]) {
+    // Divisão igual, arredondada para baixo. O avanço e o crédito são uma só transação.
+    const xp=Math.floor(12/active.length)
+    this.db.prepare('UPDATE equipe SET xp=xp+? WHERE campanha=? AND ativo=1').run(xp,id)
+    this.db.prepare('UPDATE farol SET etapa=etapa+1 WHERE campanha=?').run(id)
+    return conclusion(stage,history)+' Cada participante ativo recebe '+xp+' XP.'
+  }
   state(id:number) {
     const run=this.db.prepare('SELECT * FROM farol WHERE campanha=?').get(id) as Run|undefined
     if(!run) throw Error('Aventura inexistente.')
-    const heroes=this.db.prepare(`SELECT f.id,f.nome,f.vida,e.investigar,e.agir,e.convencer FROM equipe e
+    const heroes=this.db.prepare(`SELECT f.id,f.nome,f.vida,e.ativo,e.xp,e.investigar,e.agir,e.convencer FROM equipe e
       JOIN fichas f ON f.id=e.ficha WHERE e.campanha=? ORDER BY iniciativa`).all(id) as Hero[]
     const rows=this.db.prepare('SELECT * FROM testes_farol WHERE campanha=? ORDER BY turno').all(id) as Check[]
     const history=rows.slice(0,run.turno)
-    const scene=scenes[Math.floor(run.turno/2)]
-    const difficulty=run.turno<2?12:run.turno<4?(history.slice(0,2).some(success)?11:14):
-      (history.slice(2,4).every(success)?10:13)
-    return {...run,scene,difficulty,heroes,hero:heroes[run.turno%2],pending:rows[run.turno],history}
+    const scene=scenes[run.etapa]
+    const active=heroes.filter(h=>h.ativo)
+    const previous=history.filter(r=>r.etapa===run.etapa-1)
+    const played=new Set(history.filter(r=>r.etapa===run.etapa).map(r=>r.ficha))
+    const waiting=active.filter(h=>!played.has(h.id))
+    const pending=rows[run.turno]
+    const hero=waiting.find(h=>h.id===pending?.ficha)??waiting[0]??active[0]
+    const base=run.etapa===0?12:run.etapa===1?(previous.some(success)?11:14):(previous.every(success)?10:13)
+    const difficulty=pending?.dificuldade??(base+(active.length===1?-1:Math.floor(active.length/3)))
+    return {...run,scene,difficulty,heroes,active,waiting,hero,pending,history}
   }
   pause(id:number,value:boolean) {
     this.db.prepare('UPDATE farol SET pausa=? WHERE campanha=?').run(Number(value),id)
@@ -126,8 +154,8 @@ export class Lighthouse {
         return s.pending.pedido
       }
       const key=randomUUID()
-      this.db.prepare(`INSERT INTO testes_farol(pedido,campanha,ficha,turno,acao,pericia,bonus,dificuldade)
-        VALUES (?,?,?,?,?,?,?,?)`).run(key,id,actor,s.turno,action,skill,s.hero[skill],s.difficulty)
+      this.db.prepare(`INSERT INTO testes_farol(pedido,campanha,ficha,turno,acao,pericia,bonus,dificuldade,etapa)
+        VALUES (?,?,?,?,?,?,?,?,?)`).run(key,id,actor,s.turno,action,skill,s.hero[skill],s.difficulty,s.etapa)
       return key
     })
   }
@@ -150,7 +178,8 @@ export class Lighthouse {
       if(!Number.isInteger(die)||die<1||die>20) throw Error('Dado inválido.')
       const row={...s.pending,dado:die}
       row.efeito=outcome(row,s.history)
-      const damage=(s.turno===2||s.turno===3)&&!success(row)
+      if(s.waiting.length===1) row.efeito+=' '+this.finish(id,s.etapa,[...s.history,row],s.active)
+      const damage=s.etapa===1&&!success(row)
       this.game.record({campanha:id,sessao:s.sessao,ator:actor,chave:'farol-'+key,acesso:'mesa',
         texto:row.acao+' · '+receipt(row)+' · '+row.efeito,
         mudanca:damage?{vida:s.hero.vida-1}:undefined,

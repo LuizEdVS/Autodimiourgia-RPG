@@ -1,3 +1,4 @@
+import { legacyTable } from './legacyTable.ts'
 import test,{type TestContext} from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync,rmSync } from 'node:fs'
@@ -136,6 +137,7 @@ test('a falha ao registrar tentativa desfaz o débito e mantém o resultado ofic
 test('a migração da v7 inclui tentativas antigas e preserva a reserva na restauração',async t=>{
   const {db,dir,open,table,id,roll,session,data,file}=setup(t)
   await narrate(table,id,roll(),'teste',async()=>{throw Error()})
+  legacyTable(db)
   db.exec('DROP TABLE reservas; DROP TABLE limites_agentes; DROP TABLE orcamentos; PRAGMA user_version=7')
   db.close()
   initialize(data)

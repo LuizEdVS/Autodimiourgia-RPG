@@ -1,3 +1,4 @@
+import { legacyTable } from './legacyTable.ts'
 import { configure } from '../src/budget.ts'
 import { interpret } from '../src/actions.ts'
 import test, { type TestContext } from 'node:test'
@@ -110,10 +111,11 @@ test('erro na gravação desfaz o evento, preserva o pedido e não avança turno
   assert.equal(table.state(id).turno,0)
   assert.equal(table.state(id).pending.pedido,key)
 })
-test('v4 para v8 preserva campanha e ficha e guarda uma cópia anterior íntegra',t=>{
+test('v4 para v9 preserva campanha e ficha e guarda uma cópia anterior íntegra',t=>{
   const dir=temp(t)
   const file=initialize(dir).file
   const db=new DatabaseSync(file)
+  legacyTable(db)
   db.exec('DROP TABLE reservas; DROP TABLE limites_agentes; DROP TABLE orcamentos; DROP TABLE interacoes_discord; DROP TABLE mesas_discord; DROP TABLE pendencias; DROP TABLE testes_farol; DROP TABLE equipe; DROP TABLE farol; PRAGMA user_version=4')
   const game=new Campaigns(db)
   const c=game.create('Vale','Mundo','Outro sistema','1')
@@ -123,7 +125,7 @@ test('v4 para v8 preserva campanha e ficha e guarda uma cópia anterior íntegra
   initialize(dir)
   const files=readdirSync(join(dir,'backups'))
   assert.equal(files.length,1)
-  for(const [path,v] of [[file,8],[join(dir,'backups',files[0]),4]] as const){
+  for(const [path,v] of [[file,9],[join(dir,'backups',files[0]),4]] as const){
     const copy=new DatabaseSync(path,{readOnly:true})
     try {
       assert.equal(copy.prepare('PRAGMA user_version').get()?.user_version,v)

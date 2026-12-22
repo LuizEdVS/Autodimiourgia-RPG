@@ -36,12 +36,12 @@ function reserve(game:Lighthouse,id:number,key:string,apiKey:string) {
     // O texto vindo do jogador é o único campo livre. Nunca ler diários ou notas.
     if((apiKey && check.acao.includes(apiKey))||/sk-[a-z\d_-]{12,}|ghp_|github_pat_|discord_token|openai_api_key/i.test(check.acao))
       return
-    const scene=scenes[Math.floor(check.turno/2)]
+    const scene=scenes[check.etapa]
     const input=JSON.stringify({
-      cena:scene.intro,anterior:s.history.at(-2)?.efeito,heroi:check.turno%2?'piloto':'guia',
+      cena:scene.intro,anterior:s.history.at(-2)?.efeito,heroi:check.ficha===s.heroes[0].id?'guia':'piloto',
       manobra:scene.options[skills.indexOf(check.pericia)],
       intencao:check.acao,resultado:receipt(check),consequencia:check.efeito,
-      proximaCena:s.scene?.title??'fim',ultimoTurno:s.turno===6
+      proximaCena:s.scene?.title??'fim',ultimoTurno:!s.scene
     })
     if(Buffer.byteLength(input+instructions)>4096) return
     if(!reserveCost(game.db,id,s.sessao,master,key,plan.attempt)) return

@@ -29,8 +29,8 @@ export class Sessions {
       for(const row of rows.reverse()) lines.push(row.nome+' — '+row.texto)
       if(!rows.length) lines.push('Nenhuma ação pública nesta sessão.')
       if(target!==current.sessao) return lines.join('\n')
-      const farol=this.db.prepare('SELECT turno FROM farol WHERE campanha=? AND sessao=?').get(id,target)
-      if(farol && Number(farol.turno)<6) {
+      const farol=this.db.prepare('SELECT etapa FROM farol WHERE campanha=? AND sessao=?').get(id,target)
+      if(farol && Number(farol.etapa)<3) {
         const s=new Lighthouse(this.db).state(id)
         const test=s.pending
         lines.push('Retomada · '+s.scene.title+' · Vez de '+s.hero.nome)
