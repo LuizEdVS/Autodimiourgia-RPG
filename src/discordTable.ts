@@ -1,9 +1,11 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { legacy } from './sessions.ts'
+import { Director,directions } from './director.ts'
 import { atomic } from './schema.ts'
 import { Lighthouse,receipt } from './lighthouse.ts'
 import { clarify,interpret } from './actions.ts'
 
-type Field={name:string,type:number,description:string,required?:boolean,max_length?:number}
+type Field={name:string,type:number,description:string,required?:boolean,max_length?:number,choices?:{name:string,value:string}[]}
 const sub=(name:string,description:string,...options:Field[])=>({name,description,type:1,options})
 const input=(name:string,description:string,max_length=240)=>({name,description,type:3,required:true,max_length})
 const character=input('personagem','Nome fictício do seu personagem',32)
@@ -14,6 +16,10 @@ export const command={
     sub('abrir','Começar sozinho ou aguardar uma pessoa',character,
       {...target,name:'parceiro',required:false},optional('limite','Vagas incluindo você, de 1 a 8. Padrão 8',1)),
     sub('adicionar','Reservar uma vaga para outra pessoa',target),
+    sub('especial','Propor em privado uma participação temporária',target,...directions),
+    sub('convite','Ver o acordo em privado. O anfitrião deve selecionar o jogador',{...target,required:false}),
+    sub('aceitar','Consentir com os termos de /mesa convite',input('codigo','Código exibido no convite privado',8)),
+    sub('recusar','Recusar o acordo antes de entrar'),
     sub('remover','Retirar um participante ou cancelar um convite',target),
     sub('sair','Ausentar-se sem apagar a ficha'),
     sub('reingressar','Voltar à mesa com sua ficha após sair'),
@@ -145,11 +151,21 @@ export class DiscordTable {
         if(pages>1) rolls.push('Página '+page+'/'+pages+' · /mesa historico pagina')
         return {content:rolls.join('\n')||'Ainda não há rolagens.'}
       }
+      if(action==='resumo'&&campaign&&member?.estado==='ativo') {
+        const state=this.game.state(campaign)
+        const outcomes=legacy(this.db,campaign,state.sessao)
+        if(room.encerrada) return hidden(outcomes.join('\n')||'Mesa encerrada. Consulte /mesa historico.')
+        return hidden([recap(state),...outcomes].join('\n'))
+      }
       if(room.encerrada) return invalid()
+      const director=new Director(this.db,room.id)
       if(action==='encerrar') {
         if(!host||value('confirmacao')!=='ENCERRAR') return hidden('Somente o anfitrião pode confirmar com ENCERRAR.')
         this.db.prepare('UPDATE mesas_discord SET encerrada=1 WHERE id=?').run(room.id)
-        if(campaign) this.game.pause(campaign,true)
+        if(campaign) {
+          director.settle(this.game,campaign,true)
+          this.game.pause(campaign,true)
+        }
         return {content:'Mesa encerrada. Os botões anteriores perderam a validade.',backup:true}
       }
       if(!campaign) {
@@ -165,10 +181,28 @@ export class DiscordTable {
       const targetId=value('jogador')
       const selected=members.find(m=>m.usuario===targetId)
       const hero=s.active.find(h=>h.id===member?.ficha)
-      if(action==='adicionar') {
+      const agreement=director.plan(user.id)
+      if(action==='convite') {
+        if(!host&&targetId!==undefined) return invalid()
+        const plan=host&&targetId?director.plan(targetId):agreement
+        if(!plan||plan.estado==='cancelada'||plan.estado==='concluida') return hidden('Nenhum convite especial disponível.')
+        return hidden(director.describe(plan,host))
+      }
+      if(action==='aceitar') return hidden(director.accept(user.id,value('codigo')))
+      if(action==='recusar') {
+        if(!agreement||member?.estado!=='convite') return invalid()
+        director.cancel(agreement)
+        return hidden('Convite recusado. A vaga foi liberada.')
+      }
+      if(action==='adicionar'||action==='especial') {
         if(!host||!human(targetId)) return invalid()
+        if(director.plan(targetId)) return hidden('Já houve um acordo para esta conta. Consulte /mesa convite ou /mesa remover.')
         if(selected?.estado==='ativo'||selected?.estado==='convite') return hidden('Essa pessoa já tem uma vaga.')
         if(full) return hidden('Mesa lotada. Convites também reservam vagas.')
+        if(action==='especial') {
+          if(selected?.ficha) return hidden('Escolha alguém sem ficha nesta mesa.')
+          return hidden(director.propose(targetId,s.etapa,value))
+        }
         this.db.prepare(`INSERT INTO participantes_discord VALUES (?,?,NULL,'convite')
           ON CONFLICT(mesa,usuario) DO UPDATE SET estado='convite'`).run(room.id,targetId)
         return {content:'Vaga reservada. A pessoa convidada deve usar '+(selected?.ficha?'/mesa reingressar.':'/mesa entrar com seu personagem.')}
@@ -176,6 +210,7 @@ export class DiscordTable {
       if(action==='entrar'||action==='reingressar') {
         if(!member||!['convite','ausente'].includes(member.estado)) return invalid()
         if(member.estado==='ausente'&&full) return hidden('Mesa lotada. Aguarde uma vaga.')
+        if(agreement&&agreement.estado!=='aceita') return hidden('Veja /mesa convite e aceite os termos antes de entrar.')
         let id=member.ficha
         if(id!==null) {
           if(action!=='reingressar') return hidden('Sua ficha já existe. Use /mesa reingressar.')
@@ -188,6 +223,7 @@ export class DiscordTable {
         }
         this.db.prepare("UPDATE participantes_discord SET ficha=?,estado='ativo' WHERE mesa=? AND usuario=?")
           .run(id,room.id,user.id)
+        if(agreement) director.activate(user.id)
         const next=this.game.state(campaign)
         const name=safe(next.active.find(h=>h.id===id)!.nome)
         const line=name+(member.ficha?' reencontra o grupo em ':' chega ao grupo em ')+s.scene.title+'.'
@@ -199,7 +235,11 @@ export class DiscordTable {
         if(action==='remover'&&!host) return invalid()
         const leaving=action==='sair'?member:selected
         if(!leaving||leaving.usuario===room.guia||leaving.estado==='removido') return invalid()
-        this.db.prepare('UPDATE participantes_discord SET estado=? WHERE mesa=? AND usuario=?')
+        if(s.pausa&&s.waiting.length===1&&s.waiting[0].id===leaving.ficha)
+          return hidden('Essa saída concluiria uma cena em pausa. Use /mesa continuar primeiro.')
+        const special=director.plan(leaving.usuario)
+        if(special) director.cancel(special)
+        else this.db.prepare('UPDATE participantes_discord SET estado=? WHERE mesa=? AND usuario=?')
           .run(action==='sair'?'ausente':'removido',room.id,leaving.usuario)
         if(leaving.estado!=='ativo') return hidden('Acesso revogado.')
         const departing=s.active.find(h=>h.id===leaving.ficha)!
@@ -207,15 +247,15 @@ export class DiscordTable {
         const line=safe(departing.nome)+' se afasta durante a cena “'+s.scene.title+'”.'+(ending?' '+ending:'')
         this.game.game.record({campanha:campaign,sessao:s.sessao,ator:departing.id,chave:'saida-'+event.id,
           acesso:'mesa',texto:line,cena:{lugar:s.scene.title,data:'Noite da maré',descricao:line}})
+        const story=line+director.settle(this.game,campaign)
         const next=this.game.state(campaign)
         if(!next.scene) this.db.prepare('UPDATE mesas_discord SET encerrada=1 WHERE id=?').run(room.id)
         const view=prompt(next)
-        const hint=action==='sair'&&next.scene?' Para voltar, use /mesa reingressar.':''
-        return {...view,content:line+hint+'\n'+view.content,copies:copies(cfg.narration,line),backup:!next.scene}
+        const hint=action==='sair'&&!special&&next.scene?' Para voltar, use /mesa reingressar.':''
+        return {...view,content:story+hint+'\n'+view.content,copies:copies(cfg.narration,story),backup:!next.scene}
       }
       if(action==='grupo') return hidden(s.active.map(h=>safe(h.nome)).join(' → ')+
         '\nAtivos '+s.active.length+'/'+room.limite+' · Convites '+reserved)
-      if(action==='resumo') return hidden(recap(s))
       if(action==='ficha')
         return hidden(safe(hero.nome)+' · Vida '+hero.vida+' · Investigar +'+hero.investigar+' · Agir +'+hero.agir+' · Convencer +'+hero.convencer+' · XP '+hero.xp)
       if(action==='cena') return prompt(s)
@@ -249,11 +289,12 @@ export class DiscordTable {
       if(!button||!s.pending||event.data.custom_id!==prompt(s).button) return invalid()
       const {check}=this.game.roll(campaign,hero.id,s.pending.pedido)
       const roll=safe(hero.nome)+' · '+receipt(check)
+      const story=check.efeito!+director.settle(this.game,campaign)
       const next=this.game.state(campaign)
       if(!next.scene) this.db.prepare('UPDATE mesas_discord SET encerrada=1 WHERE id=?').run(room.id)
       return {
-        content:roll+'\n'+check.efeito+'\n\n'+prompt(next).content,
-        copies:[...copies(cfg.dice,roll),...copies(cfg.narration,check.efeito!)],
+        content:roll+'\n'+story+'\n\n'+prompt(next).content,
+        copies:[...copies(cfg.dice,roll),...copies(cfg.narration,story)],
         backup:!next.scene
       }
     })

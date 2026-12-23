@@ -5,6 +5,7 @@ import { schemaV7 } from '../src/schemaV7.ts'
 // Recria os limites físicos das tabelas antigas com dados fictícios de uma dupla.
 export function legacyTable(db:DatabaseSync) {
   db.exec(`
+    DROP TABLE participacoes;
     DROP TABLE participantes_discord;
     DROP INDEX mesa_ativa;
     ALTER TABLE mesas_discord RENAME TO mesas_novas;

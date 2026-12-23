@@ -31,11 +31,13 @@ export function message(result:Payload) {
   }
 }
 
-type Option={name:string,type:number,required?:boolean,max_length?:number,options?:Option[]}
+type Option={name:string,type:number,required?:boolean,max_length?:number,choices?:{name:string,value:string}[],options?:Option[]}
 function sameOptions(expected:Option[],actual:unknown):boolean {
   if(!Array.isArray(actual)||actual.length!==expected.length) return false
   return expected.every(option=>{
     const field=actual.find(item=>item?.name===option.name)
+    if(option.choices && (!Array.isArray(field?.choices)||field.choices.length!==option.choices.length||
+      !option.choices.every(({name,value},i)=>field.choices[i]?.value===value&&field.choices[i]?.name===name))) return false
     return field?.type===option.type && !!field.required===!!option.required &&
       field.max_length===option.max_length && sameOptions(option.options??[],field.options??[])
   })
@@ -53,7 +55,7 @@ export class DiscordApi {
   async #request(path:string,body?:unknown,callback=false):Promise<any> {
     const headers:Record<string,string>={
       'Content-Type':'application/json',
-      'User-Agent':'DiscordBot (https://github.com/LuizEdVS/Autodimiourgia-RPG, 0.7.0-beta.6)'
+      'User-Agent':'DiscordBot (https://github.com/LuizEdVS/Autodimiourgia-RPG, 0.7.0-beta.7)'
     }
     if(!callback) headers.Authorization='Bot '+this.#token
     const deadline=Date.now()+(callback?2400:12000)

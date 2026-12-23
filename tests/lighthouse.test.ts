@@ -111,7 +111,7 @@ test('erro na gravação desfaz o evento, preserva o pedido e não avança turno
   assert.equal(table.state(id).turno,0)
   assert.equal(table.state(id).pending.pedido,key)
 })
-test('v4 para v9 preserva campanha e ficha e guarda uma cópia anterior íntegra',t=>{
+test('v4 para v10 preserva campanha e ficha e guarda uma cópia anterior íntegra',t=>{
   const dir=temp(t)
   const file=initialize(dir).file
   const db=new DatabaseSync(file)
@@ -125,7 +125,7 @@ test('v4 para v9 preserva campanha e ficha e guarda uma cópia anterior íntegra
   initialize(dir)
   const files=readdirSync(join(dir,'backups'))
   assert.equal(files.length,1)
-  for(const [path,v] of [[file,9],[join(dir,'backups',files[0]),4]] as const){
+  for(const [path,v] of [[file,10],[join(dir,'backups',files[0]),4]] as const){
     const copy=new DatabaseSync(path,{readOnly:true})
     try {
       assert.equal(copy.prepare('PRAGMA user_version').get()?.user_version,v)

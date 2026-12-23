@@ -1,6 +1,6 @@
 # Discord solo ou em grupo · O Farol das Marés
 
-A versão 0.7.0-beta.6 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
+A versão 0.7.0-beta.7 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
 
 ## Primeiro, experimente sem uma conta
 
@@ -60,7 +60,7 @@ Os três canais opcionais devem ser de texto, distintos, no mesmo servidor e res
 
 ## Jogar
 
-**Atualização para a 7B, beta.6** · Pause a mesa se estiver jogando e desligue a instância antiga com Ctrl+C. No programa atualizado, abra **DISCORD.cmd**, use **3** e confirme com **REGISTRAR**. Use o mesmo banco, canal e anfitrião. Após a conexão, recupere a partida com `/mesa cena` ou `/mesa continuar`. O banco v9 preserva as duplas anteriores. As duplas migradas da 7A começam a acumular XP a partir da migração.
+**Atualização para a 7C, beta.7** · Pause a mesa se estiver jogando e desligue a instância antiga com Ctrl+C. No programa atualizado, abra **DISCORD.cmd**, use **3** e confirme com **REGISTRAR**. Use o mesmo banco, canal e anfitrião. Após a conexão, recupere a partida com `/mesa cena` ou `/mesa continuar`. O banco v10 preserva as fichas e mesas anteriores. As duplas migradas da 7A começam a acumular XP a partir da migração.
 
 Na beta.6, `/mesa continuar` substitui `/mesa retomar` e `/mesa reingressar` substitui `/mesa retornar`. A partida e as fichas permanecem no mesmo banco.
 
@@ -95,11 +95,36 @@ Cada personagem ativo age uma vez por cena, na ordem da primeira entrada. O pedi
 
 A dificuldade básica cai 1 ponto no solo, fica igual em dupla e aumenta 1 ponto por trio completo em grupos maiores. Cada cena divide 12 XP entre os ativos no fechamento, arredondando para baixo. Uma ausência não apaga a ficha. Remover alguém da mesa não altera as permissões do canal no Discord.
 
+## Participação especial
+
+O anfitrião pode combinar a saída de um personagem sem antecipá-la aos outros jogadores. A aventura do Farol dura uma sessão de três cenas. O convite vale apenas para essa mesa e para uma pessoa que ainda não tenha ficha nela.
+
+1. Abra a mesa com `/mesa abrir` e deixe ao menos uma vaga livre. Para jogar em dupla com uma participação especial, use `limite:2` e deixe `parceiro` em branco. Aguarde a entrada antes da primeira rolagem.
+2. Escolha `/mesa especial`, selecione `jogador`, `destino`, `regra` e `saida`. A resposta é privada. Avise a pessoa em particular para consultar `/mesa convite` no canal da mesa. O bot não envia mensagem direta.
+3. O convidado lê o destino, a regra, o prazo e a pista privada. Se concordar, usa `/mesa aceitar` com o código mostrado e depois `/mesa entrar` com o nome do personagem. Para liberar a vaga antes da entrada, usa `/mesa recusar`.
+4. O anfitrião pode rever os termos com `/mesa convite jogador:@colega`. Para alterar algo, cancele o convite com `/mesa remover` antes da entrada e faça outro. Cada proposta tem seu próprio código.
+5. Ao fechar a cena combinada, o Diretor Narrativo aplica a consequência, encerra o acesso temporário e registra o que aconteceu. O grupo pode consultar o resultado com `/mesa resumo`.
+
+**Exemplo para testar em dupla** · Selecione **Sacrifício heroico com morte do personagem**, **Obrigatório** e **Fim da sessão do Farol**. Pause antes do último dado e reinicie o bot. Use `/mesa continuar`, role e confira se o sacrifício ocorreu uma única vez. Em uma nova aventura, selecione **Evitável** para que um sucesso na última cena permita a sobrevivência.
+
+| Regra | Como o destino pode ser evitado |
+|---|---|
+| Obrigatório | O destino aceito acontece mesmo com sucesso nos dados. |
+| Provável | O convidado tira 18, 19 ou 20 no d20 da cena de saída, antes do bônus. |
+| Evitável | O teste do convidado na cena de saída alcança a dificuldade. |
+| Decisão coletiva | Pelo menos metade dos testes resolvidos na cena tem sucesso. |
+
+As alternativas incluem morte heroica ou trágica, traição, revelação de vilão, desaparecimento, sequestro, transformação, promessa de retorno e passagem a NPC. A saída pode ocorrer após a cena atual, o vigia ou a última cena. A vaga expira mesmo se o personagem sobreviver. Uma promessa de retorno fica nas pendências para a próxima temporada.
+
+Pausar ou reiniciar preserva o acordo. `/mesa sair`, remoção pelo anfitrião ou encerramento manual antes da hora cancelam a participação sem encenar o destino. Uma saída que concluiria uma cena em pausa exige continuar primeiro. Após a entrada, o vínculo temporário termina em definitivo nessa mesa. Para uma ausência com reingresso, use um convite comum desde o início.
+
+**Privacidade** · Os termos ficam no banco local e nas cópias privadas, acessíveis a quem administra esses arquivos. As consultas do acordo usam respostas visíveis apenas ao solicitante. Não escreva pistas em comandos públicos, ações ou falas. O bot não altera permissões de leitura do canal. A história preserva o acontecimento público e a testemunha que o presenciou. A informação só chega a outros NPCs se for transmitida.
+
 ## Retomar e proteger a partida
 
 Use **Ctrl+C** para desligar o bot. Reinicie com o mesmo banco, aplicativo, servidor, canal e anfitrião. Use **/mesa cena** ou **/mesa continuar**. Se faltou a resposta de um clique, confira **/mesa historico** antes de tentar de novo. Uma mesa ativa não aparece na retomada local da opção 17. Depois do encerramento antecipado, a partida incompleta fica disponível localmente em pausa.
 
-A versão 9 do banco privado registra os IDs usados nos vínculos e na deduplicação, as fichas e a partida. O texto de ação confirmado fica no diário local. Tokens de acesso não entram no banco. As falas enviadas ao canal opcional ficam no Discord. Não digite segredos em ações, nomes ou falas. A criação de uma cópia ocorre no encerramento da mesa com personagens, na conclusão da história e no desligamento normal do bot quando houver alterações. Consulte o [guia de recuperação](RECUPERACAO.md).
+A versão 10 do banco privado registra os IDs usados nos vínculos e na deduplicação, as fichas e a partida. O texto de ação confirmado fica no diário local. Tokens de acesso não entram no banco. As falas enviadas ao canal opcional ficam no Discord. Não digite segredos em ações, nomes ou falas. A criação de uma cópia ocorre no encerramento da mesa com personagens, na conclusão da história e no desligamento normal do bot quando houver alterações. Consulte o [guia de recuperação](RECUPERACAO.md).
 
 ## Validação que falta em servidor real
 

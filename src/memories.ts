@@ -32,7 +32,7 @@ export class Memories {
   constructor(db:DatabaseSync,campaign:number) {
     this.#campaign=campaign
     this.#db=db
-    db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000')
+    if(!db.isTransaction) db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000')
   }
 
   create(name:string) {

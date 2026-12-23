@@ -1,6 +1,6 @@
 # Autodimiourgia RPG
 
-**v0.7.0-beta.6 · 5A concluída · 5B adiada · Discord 7B em validação · Mesa local em português**
+**v0.7.0-beta.7 · 5A concluída · 5B adiada · Discord 7C em validação · Mesa local em português**
 
 O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 
@@ -14,7 +14,11 @@ Abra **INICIAR.cmd** e escolha **23**. A dupla joga uma aventura com narração 
 
 **Primeira instalação no Windows** · [Crie o servidor e o aplicativo](docs/DISCORD.md#preparar-um-servidor-de-teste). Abra **DISCORD.cmd**. A opção **1** gera o convite do bot sem pedir token. Para conferir os canais sem publicar, use **2**. Para registrar e iniciar, use **3**. Nas próximas partidas, escolha **4**. Digite o token somente no campo oculto do assistente.
 
-A opção **22** demonstra a partida de duas contas fictícias e o bloqueio de um clique indevido. Para testar com amigos, siga o [guia de instalação e comandos do Discord](docs/DISCORD.md). A integração usa texto e botões, com narração local, sem chamadas pagas à OpenAI. Para jogar solo, use `/mesa abrir` só com o personagem. Para reunir até oito jogadores, use `/mesa adicionar` e peça que os convidados usem `/mesa entrar`. Após uma pausa, use `/mesa continuar`. Se saiu e quer recuperar a ficha, use `/mesa reingressar`. A beta.6 requer atualizar o comando com a opção **3** de **DISCORD.cmd**. A validação de grupos no servidor está pendente. Voz e captação de áudio ficam para a etapa 08.
+A opção **22** demonstra a partida de duas contas fictícias e o bloqueio de um clique indevido. Para testar com amigos, siga o [guia de instalação e comandos do Discord](docs/DISCORD.md). A integração usa texto e botões, com narração local, sem chamadas pagas à OpenAI. Para jogar solo, use `/mesa abrir` só com o personagem. Para reunir até oito jogadores, use `/mesa adicionar` e peça que os convidados usem `/mesa entrar`. Após uma pausa, use `/mesa continuar`. Se saiu e quer recuperar a ficha, use `/mesa reingressar`. A beta.7 requer atualizar o comando com a opção **3** de **DISCORD.cmd**. A validação de grupos no servidor está pendente. Voz e captação de áudio ficam para a etapa 08.
+
+### Participações especiais
+
+Com uma vaga livre, o anfitrião usa `/mesa especial`. A pessoa convidada consulta `/mesa convite`, lê os termos e decide se aceita. Após a confirmação, usa `/mesa entrar`. O Diretor Narrativo local registra apenas a consequência pública no diário. [Veja o teste em dupla e as regras de saída](docs/DISCORD.md#participação-especial).
 
 ## Jogar em dupla
 
@@ -111,7 +115,7 @@ Para transmitir um relato, use **13 → 3** enquanto ambos os NPCs estão vivos.
 
 A pasta **RPG IA** é criada ao lado da pasta do código. Ela guarda o banco `autodimiourgia.db` e as cópias de migração. Para indicar outro local, defina a variável de ambiente `AUTODIMIOURGIA_DATA_DIR` com um caminho absoluto externo ao Git. A mudança de pasta não transfere o banco. O programa não lê arquivos .env automaticamente.
 
-- A migração de bancos v1 a v8 para v9 ensaia as mudanças numa cópia e compara os dados em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
+- A migração de bancos v1 a v9 para v10 ensaia as mudanças numa cópia e compara os dados em `backups` antes de atualizar as tabelas. Para uma cópia manual, feche o programa e copie toda a pasta privada.
 - As árvores HTML ficam em **RPG IA** e contêm nomes e vínculos da família escolhida. Trate os arquivos como privados.
 - O diário público da campanha só exibe eventos da mesa. O operador local tem acesso às notas privadas. Não há contas autenticadas nem criptografia do banco pelo programa.
 - Cada ação confirmada grava evento e alterações juntos. Reprocessar a mesma chave não reaplica o efeito. Digitar a ação novamente no menu cria outra chave.

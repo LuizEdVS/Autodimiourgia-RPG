@@ -237,3 +237,24 @@ test('demonstração sem rede e configuração ausente não criam um banco',asyn
   }
   assert.equal(existsSync(env.AUTODIMIOURGIA_DATA_DIR),false)
 })
+
+test('7C · proposta, consulta e aceite usam respostas efêmeras sem postagem nos canais',async t=>{
+  const {table}=fixture(t)
+  table.handle(event('abrir',config.host,{personagem:'Mar'}))
+  const replies:string[]=[]
+  const api=new DiscordApi(config,token,async(url,init)=>{
+    assert.ok(String(url).endsWith('/callback'))
+    const {data}=JSON.parse(String(init?.body))
+    assert.equal(data.flags,64)
+    replies.push(data.content)
+    return new Response(null,{status:204})
+  })
+  const reply=(item:GatewayInteraction)=>api.respond(table,item,()=>{})
+  await reply(event('especial',config.host,{jogador:guest,destino:'heroica',regra:'obrigatorio',saida:'fim'}))
+  await reply(event('convite',guest))
+  const codigo=replies[1].match(/codigo:([0-9a-f]{8})/)![1]
+  await reply(event('aceitar',guest,{codigo}))
+  assert.equal(replies.length,3)
+  assert.match(replies[0],/morte do personagem/)
+  assert.match(replies[2],/aceito/)
+})

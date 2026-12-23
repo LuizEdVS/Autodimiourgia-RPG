@@ -160,12 +160,13 @@ test('falha ao criar uma cópia não apaga o histórico nem publica um pacote in
   assert.deepEqual(readdirSync(join(data,'backups')),[])
 })
 
-for(const version of [6,8]) test('a versão 9 restaura e migra um pacote da versão '+version+' preservando o original',t=>{
+for(const version of [6,8,9]) test('a versão 10 restaura e migra um pacote da versão '+version+' preservando o original',t=>{
   const {file,db,destination,data}=setup(t)
   const sessions=new Sessions(db)
   const id=sessions.game.create('Antiga','Vila','Livre','1')
   sessions.add(id,'Resolver a ponte')
-  legacyTable(db)
+  if(version===9) db.exec('DROP TABLE participacoes; PRAGMA user_version=9')
+  else legacyTable(db)
   if(version===6) db.exec('DROP TABLE reservas; DROP TABLE limites_agentes; DROP TABLE orcamentos; DROP TABLE interacoes_discord; DROP TABLE mesas_discord; PRAGMA user_version=6')
   const folder=join(data,'backups','mesa-anterior')
   mkdirSync(folder)
@@ -173,11 +174,11 @@ for(const version of [6,8]) test('a versão 9 restaura e migra um pacote da vers
   db.prepare('VACUUM INTO ?').run(copy)
   const bytes=readFileSync(copy)
   writeFileSync(join(folder,'manifesto.json'),JSON.stringify({
-    programa:'autodimiourgia',versao:version===6?'0.6.0':'0.7.0-beta.4',banco:version,sha256:createHash('sha256').update(bytes).digest('hex')
+    programa:'autodimiourgia',versao:version===6?'0.6.0':version===8?'0.7.0-beta.4':'0.7.0-beta.6',banco:version,sha256:createHash('sha256').update(bytes).digest('hex')
   }))
   const after=new DatabaseSync(restore(folder,destination).file)
   try {
-    assert.equal(after.prepare('PRAGMA user_version').get()?.user_version,9)
+    assert.equal(after.prepare('PRAGMA user_version').get()?.user_version,10)
     assert.equal(new Sessions(after).pending(id)[0].texto,'Resolver a ponte')
     assert.deepEqual(readFileSync(copy),bytes)
   } finally {after.close()}

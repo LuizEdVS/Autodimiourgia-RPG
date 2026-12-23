@@ -9,7 +9,7 @@
    - **5B · Adiada** · Validação da narração e da cobrança com a API real, somente após autorização.
    - **5C · Planejada** · Seleção de fornecedor, autorização e teto global em reais.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
-7. **Em desenvolvimento** · [Bot do Discord](DISCORD.md) com comandos, botões por pedido, vínculo de fichas e canais opcionais. Solo e dupla validados no servidor. Falta o teste de quatro a seis pessoas.
+7. **Em validação** · [Bot do Discord](DISCORD.md) com mesa solo, grupos e participações especiais. O teste de quatro a seis pessoas foi adiado.
 8. Voz com consentimento, controle de custos de áudio e alternativa por texto.
 9. Troca de sistemas e histórias sem misturar mundos.
 10. Relações, reputação, economia e passagem do tempo.
@@ -77,17 +77,18 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 - [x] Simular aventura solo, crescimento de quatro para seis, saída, remoção, retorno após reabrir o banco, mesa cheia com oito e migração de uma dupla em pausa.
 - [x] Validar o modo solo no Discord na beta.5. O teste confirmou pausa, retomada, ficha privada, rolagem, XP, resumo e histórico.
 - [x] Na beta.6, adaptar perguntas, falas, consequências e XP ao número de pessoas ativas. Usar `/mesa continuar` após uma pausa e `/mesa reingressar` para voltar com a ficha. Preservar os acontecimentos já registrados.
-- [ ] No servidor, atualizar `/mesa` e passar de quatro para seis contas. Conferir novos comandos, narração, permissões, saída e retorno após reinício, ficha privada, rolagens e resumo.
+- [ ] **Adiado por disponibilidade do grupo** · No servidor, passar de quatro para seis contas. Conferir novos comandos, narração, permissões, saída e retorno após reinício, ficha privada, rolagens e resumo.
 
 ## Etapa 7C · Participações especiais e direção narrativa secreta
 
-**Planejada** · Depende da gestão de participantes da 7B.
+**7C em validação · Versão 0.7.0-beta.7 · Diretor Narrativo local no Farol**
 
-- [ ] Criar convites temporários. Em privado, o anfitrião e o convidado combinam a duração, o momento da saída e se o destino é obrigatório, provável ou evitável. Exigir o consentimento do convidado para um destino imposto ao personagem.
-- [ ] Planejar morte heroica ou trágica, traição, revelação de um vilão, desaparecimento, sequestro, transformação, retorno em outra temporada ou passagem a NPC. Permitir também que as ações da mesa decidam o desfecho.
-- [ ] Criar o agente Diretor Narrativo para coordenar com o Mestre, o Historiador e o agente de NPCs as pistas, os eventos secretos e as consequências. Manter o plano fora das mensagens, resumos e registros públicos.
-- [ ] Distinguir pausa de fim de sessão. Ao concluir a participação, encerrar o acesso temporário e preservar o legado do personagem. Familiares, testemunhas e descendentes poderão reagir ao que souberem.
-- [ ] **Teste de conclusão** · Combinar em privado uma participação de uma sessão com sacrifício heroico obrigatório no final. Pausar e retomar sem antecipar a cena. Verificar que o sacrifício ocorre uma única vez, que o grupo não recebe spoilers e que a sessão seguinte preserva as consequências. Repetir com destino evitável e confirmar que o convidado pode sobreviver.
+- [x] Reservar uma vaga especial com duração até o fim da cena atual, do vigia ou da sessão. Anfitrião e convidado consultam o acordo em privado. O convidado confirma o código da proposta antes de entrar e pode recusar.
+- [x] Oferecer nove destinos com quatro regras. Um desfecho evitável depende do teste da ficha, e o coletivo depende dos resultados públicos da cena.
+- [x] Manter o acordo e a pista fora do diário, dos canais opcionais e dos resumos. Publicar apenas a consequência no momento combinado. Informar a testemunha quando ela identificar o personagem.
+- [x] Encerrar o acesso temporário e preservar ficha, XP e acontecimentos na campanha. Uma promessa de retorno vira pendência para o operador. A passagem a NPC cria um registro vinculado à participação.
+- [x] Simular sacrifício obrigatório, sobrevivência, pausa, reinício, repetição de clique, falha de gravação e sessão seguinte. Conferir privacidade das respostas e migração de banco v9.
+- [ ] Quando houver duas contas disponíveis, conferir a visibilidade dos convites e jogar os dois desfechos no Discord. A validação de quatro a seis pessoas da 7B segue independente.
 
 ## Etapa 08 · Voz e transcrição
 

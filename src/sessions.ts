@@ -3,6 +3,13 @@ import { Campaigns } from './campaigns.ts'
 import { Lighthouse } from './lighthouse.ts'
 import { atomic } from './schema.ts'
 
+// Apenas desfechos publicados, sem consultar as condições de um convite.
+export function legacy(db:DatabaseSync,campaign:number,session:number) {
+  return db.prepare(`SELECT e.texto FROM eventos e JOIN participacoes p ON p.evento=e.ordem
+    WHERE e.campanha=? AND e.sessao=? AND e.acesso='mesa' AND p.estado='concluida'
+    ORDER BY e.ordem`).all(campaign,session).map(row=>String(row.texto))
+}
+
 export class Sessions {
   db:DatabaseSync
   game:Campaigns
@@ -26,6 +33,11 @@ export class Sessions {
       const rows=this.db.prepare(`SELECT f.nome,e.texto FROM eventos e JOIN fichas f ON f.id=e.ator
         WHERE e.campanha=? AND e.sessao=? AND e.acesso='mesa' ORDER BY e.ordem DESC LIMIT 3`).all(id,target)
       const lines=['Temporada '+info.temporada+' · Sessão '+info.numero+' · Resumo da mesa']
+      const previous=this.db.prepare('SELECT max(id) AS id FROM sessoes WHERE campanha=? AND id<?').get(id,target)
+      if(previous?.id) {
+        const events=legacy(this.db,id,Number(previous.id))
+        if(events.length) lines.push('Legado da sessão anterior',...events)
+      }
       for(const row of rows.reverse()) lines.push(row.nome+' — '+row.texto)
       if(!rows.length) lines.push('Nenhuma ação pública nesta sessão.')
       if(target!==current.sessao) return lines.join('\n')

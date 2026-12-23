@@ -54,7 +54,7 @@ test('opção 19 protege o painel privado quando a mesa é reaberta',t=>{
   assert.match(menu('2','PRIVADO','0'),/Rastro secreto/)
 })
 
-test('v5 para v9 ensaia uma cópia e retoma em pausa sem jogar de novo',t=>{
+test('v5 para v10 ensaia uma cópia e retoma em pausa sem jogar de novo',t=>{
   const {db,dir}=fixture(t)
   const game=new Lighthouse(db,()=>14)
   const id=game.create('Mar','Sol')

@@ -1,3 +1,4 @@
+import { Sessions } from '../src/sessions.ts'
 import { mkdtempSync,rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join as joinPath } from 'node:path'
@@ -350,4 +351,205 @@ test('convites, saída e reingresso mudam a pergunta sem alterar a ação anteri
   const next=roll(1)
   assert.match(next.content,/Cada participante ativo recebe 6 XP/)
   assert.match(next.content,/Apontem a luz para o mar!” O que vocês fazem/)
+})
+
+const proposal={jogador:guest,destino:'heroica',regra:'obrigatorio',saida:'fim'}
+function codeFor(table:DiscordTable,user=guest) {
+  const invite=table.handle(event(user,'convite'))
+  assert.ok(invite.private)
+  assert.equal(invite.copies,undefined)
+  return invite.content.match(/codigo:([0-9a-f]{8})/)![1]
+}
+function special(t:TestContext,options:Record<string,string>={},die=14) {
+  const {db}=setup(t)
+  const table=new DiscordTable(db,config,()=>die)
+  const send=(who:string,action:string,values?:Record<string,string>)=>table.handle(event(who,action,values))
+  send(host,'abrir',{personagem:'Luz'})
+  const offer=send(host,'especial',{...proposal,...options})
+  assert.ok(offer.private)
+  assert.equal(offer.copies,undefined)
+  const codigo=codeFor(table)
+  assert.ok(send(guest,'aceitar',{codigo}).private)
+  const arrival=send(guest,'entrar',{personagem:'Eco'})
+  assert.match(arrival.content,/chega ao grupo/)
+  const roll=(who:string)=>table.handle(click(who,send(who,'acao',{texto:'1'}).button!))
+  return {db,table,send,roll,arrival,codigo}
+}
+
+test('7C · só o convidado pode aceitar o acordo vigente e uma recusa libera a vaga',t=>{
+  const {mesa,send,db}=setup(t)
+  send(host,'abrir',{personagem:'Luz',limite:'2'})
+  for(const changes of [{regra:'falsa'},{destino:'constructor'},{saida:'outra'},{jogador:host}])
+    assert.ok(send(host,'especial',{...proposal,...changes}).private)
+  assert.equal(db.prepare('SELECT * FROM participacoes').get(),undefined)
+  send(host,'especial',proposal)
+  const codigo=codeFor(mesa)
+  assert.ok(send(guest,'entrar',{personagem:'Eco'}).private)
+  assert.ok(send(other,'aceitar',{codigo}).private)
+  assert.ok(send(host,'aceitar',{codigo}).private)
+  assert.equal(mesa.game.state(1).heroes.length,1)
+  assert.match(send(guest,'recusar').content,/liberada/)
+  send(host,'especial',{...proposal,destino:'sumico'})
+  assert.match(send(guest,'aceitar',{codigo}).content,/inválida/)
+  assert.ok(send(guest,'entrar',{personagem:'Eco'}).private)
+  assert.match(send(host,'remover',{jogador:guest}).content,/revogado/)
+  assert.match(send(host,'adicionar',{jogador:other}).content,/reservada/)
+})
+
+test('7C · uma sessão, pausa e reinício sem spoilers, sacrifício único e legado na sessão seguinte',t=>{
+  const {db,send,roll,arrival,codigo}=special(t)
+  const visible=[arrival,send(host,'resumo'),send(guest,'ficha'),send(host,'grupo')]
+  for(let i=0;i<2;i++) visible.push(roll(host),roll(guest))
+  visible.push(roll(host))
+  const button=send(guest,'acao',{texto:'2'}).button!
+  visible.push(send(host,'pausar'))
+  const folder=mkdtempSync(joinPath(tmpdir(),'convite-'))
+  const file=joinPath(folder,'partida.db')
+  db.prepare('VACUUM INTO ?').run(file)
+  const copy=new DatabaseSync(file)
+  t.after(()=>{copy.close();rmSync(folder,{recursive:true,force:true})})
+  const fresh=new DiscordTable(copy,config,()=>14)
+  assert.ok(fresh.handle(click(guest,button)).private)
+  assert.equal(fresh.handle(event(host,'continuar')).button,button)
+  visible.push(fresh.handle(event(host,'historico')),fresh.handle(event(host,'resumo')))
+  const before=JSON.stringify([visible,fresh.game.game.journal(1),new Sessions(copy).summary(1)])
+  assert.doesNotMatch(before,/sacrifício|morre|obrigatóri|cabo gasto|heroica/i)
+  assert.ok(!before.includes(codigo))
+  const last=click(guest,button)
+  const final=fresh.handle(last)
+  assert.ok(final.backup)
+  assert.match(final.content,/Eco .*morre/)
+  assert.doesNotMatch(JSON.stringify(final),/obrigatóri|cabo gasto|heroica/i)
+  assert.ok(fresh.handle(last).private)
+  assert.ok(fresh.handle(click(guest,button)).private)
+  assert.ok(fresh.handle(event(guest,'historico')).private)
+  assert.equal(fresh.game.state(1).active.length,1)
+  const actor=fresh.game.state(1).heroes[1].id
+  assert.match(fresh.handle(event(host,'resumo')).content,/Eco .*morre/)
+  fresh.game.game.advance(1,1)
+  const next=new Sessions(copy).summary(1)
+  assert.match(next,/Eco .*morre/)
+  assert.doesNotMatch(next,/cabo gasto|obrigatóri|sacrifício/i)
+  assert.equal(fresh.game.game.sheet(1,actor).vida,0)
+  assert.equal(copy.prepare('SELECT falecimento FROM pessoas WHERE ficha=?').get(actor)?.falecimento,0)
+  assert.equal(fresh.game.game.journal(1).filter(row=>String(row.texto).includes('morre')).length,1)
+  assert.equal(copy.prepare("SELECT count(*) AS n FROM lembrancas WHERE pessoa=? AND sentimento='gratidão'").get(actor)?.n,1)
+  assert.equal(copy.prepare('PRAGMA foreign_key_check').get(),undefined)
+})
+
+test('7C · um sucesso evita o sacrifício no fim da sessão e preserva a vida',t=>{
+  const {roll,table,db}=special(t,{regra:'evitavel'})
+  for(let i=0;i<2;i++) { roll(host);roll(guest) }
+  roll(host)
+  assert.match(roll(guest).content,/Eco sobrevive/)
+  assert.equal(table.game.state(1).heroes[1].vida,3)
+  assert.equal(db.prepare('SELECT * FROM lembrancas').get(),undefined)
+})
+
+test('7C · uma cena termina, o acesso expira e o anfitrião segue sozinho',t=>{
+  const {send,roll,table}=special(t,{saida:'cena',regra:'grupo'})
+  roll(host)
+  const end=roll(guest)
+  assert.match(end.content,/Eco sobrevive/)
+  assert.match(end.content,/Como você passa/)
+  for(const cmd of ['ficha','historico','reingressar','entrar','cena','convite'])
+    assert.ok(send(guest,cmd).private)
+  assert.ok(send(host,'adicionar',{jogador:guest}).private)
+  assert.equal(table.game.state(1).active.length,1)
+  assert.equal(roll(host).button,undefined)
+})
+
+test('7C · o convite não aceito expira, e cancelar ou sair não encena o desfecho',t=>{
+  const {send,roll,table,db}=special(t)
+  send(host,'especial',{...proposal,jogador:other,saida:'cena'})
+  const codigo=codeFor(table,other)
+  assert.doesNotMatch(send(guest,'sair').content,/morre|reingressar/)
+  roll(host)
+  assert.ok(send(other,'aceitar',{codigo}).private)
+  assert.equal(db.prepare("SELECT * FROM participantes_discord WHERE estado='convite'").get(),undefined)
+  assert.match(send(host,'adicionar',{jogador:other}).content,/reservada/)
+  assert.equal(table.game.state(1).heroes[1].vida,3)
+})
+
+test('7C · fechar antes da hora cancela o plano e preserva a ficha',t=>{
+  const {send,db,table}=special(t)
+  send(host,'pausar')
+  assert.ok(send(host,'encerrar',{confirmacao:'ENCERRAR'}).backup)
+  assert.equal(db.prepare('SELECT estado FROM participacoes').get()?.estado,'cancelada')
+  assert.equal(table.game.state(1).heroes[1].vida,3)
+  assert.doesNotMatch(JSON.stringify(table.game.game.journal(1)),/heroica|morre/)
+})
+
+test('7C · falha de gravação desfaz a rolagem, a morte e a recompensa em conjunto',t=>{
+  const {send,db,table,roll}=special(t,{saida:'cena'})
+  roll(host)
+  const hit=click(guest,send(guest,'acao',{texto:'1'}).button!)
+  db.exec("CREATE TRIGGER bloquear BEFORE INSERT ON lembrancas BEGIN SELECT RAISE(ABORT,'falha'); END")
+  assert.throws(()=>table.handle(hit),/falha/)
+  assert.equal(table.game.state(1).heroes[1].vida,3)
+  assert.equal(table.game.state(1).heroes[1].xp,0)
+  assert.equal(db.prepare('SELECT estado FROM participacoes').get()?.estado,'ativa')
+  db.exec('DROP TRIGGER bloquear')
+  assert.match(table.handle(hit).content,/Eco .*morre/)
+  assert.equal(table.game.state(1).heroes[1].xp,6)
+})
+
+test('7C · os nove destinos geram consequências públicas, incluindo NPC e promessa de retorno',t=>{
+  for(const destino of ['heroica','tragica','vilao','traicao','sequestro','mudanca','sumico','npc','retorno']) {
+    const {roll,db,table}=special(t,{destino,saida:'vigia',regra:'provavel'})
+    roll(host);roll(guest);roll(host)
+    const output=roll(guest)
+    assert.match(output.content,/Eco /)
+    const plan=db.prepare('SELECT estado,evento,npc FROM participacoes').get()!
+    assert.equal(plan.estado,'concluida')
+    assert.ok(plan.evento)
+    assert.equal(Boolean(plan.npc),destino==='npc')
+    assert.equal(new Sessions(db).pending(1).length,destino==='retorno'?1:0)
+    assert.equal(table.game.state(1).active.length,1)
+  }
+})
+
+test('7C · migração da 7B mantém o pedido de dado em pausa e o reingresso normal',t=>{
+  const {db,mesa,send,start}=setup(t)
+  start()
+  send(guest,'sair')
+  const key=send(host,'acao',{texto:'1'}).button!
+  send(host,'pausar')
+  db.exec('DROP TABLE participacoes; PRAGMA user_version=9')
+  upgrade(db,'',false)
+  assert.equal(send(host,'continuar').button,key)
+  assert.equal(send(guest,'reingressar').button,key)
+  assert.match(mesa.handle(click(host,key)).content,/Vez de Sol/)
+  assert.equal(db.prepare('SELECT * FROM participacoes').get(),undefined)
+})
+
+test('7C · capacidade máxima, planos independentes e saída provocada pelo último jogador da vez',t=>{
+  const {join,ids,mesa,db,send,roll}=group(t,8)
+  for(let i=1;i<=6;i++) {
+    const who=ids[i]
+    const destino=i%2?'heroica':'traicao'
+    send(host,'especial',{...proposal,destino,jogador:who,saida:'cena'})
+    send(who,'aceitar',{codigo:codeFor(mesa,who)})
+    send(who,'entrar',{personagem:'Visitante '+i})
+  }
+  join(7)
+  assert.match(send(host,'especial',{...proposal,jogador:ids[8]}).content,/lotada/)
+  for(let i=0;i<7;i++) roll(i)
+  send(host,'pausar')
+  assert.match(send(ids[7],'sair').content,/continuar/)
+  send(host,'continuar')
+  const result=send(ids[7],'sair')
+  assert.ok(result.content.length<2000)
+  assert.match(result.content,/Como você passa/)
+  assert.equal(mesa.game.state(1).active.length,1)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM lembrancas').get()?.n,6)
+  assert.equal(db.prepare('SELECT count(DISTINCT npc) AS n FROM lembrancas').get()?.n,1)
+})
+
+test('7C · limites do d20 e resultado coletivo dependem das ações resolvidas',t=>{
+  for(const [regra,dado,alive] of [['provavel',17,false],['provavel',18,true],['evitavel',1,false],['grupo',1,false]] as const) {
+    const {roll,table}=special(t,{regra,saida:'cena'},dado)
+    roll(host);roll(guest)
+    assert.equal(table.game.state(1).heroes[1].vida>0,alive)
+  }
 })
