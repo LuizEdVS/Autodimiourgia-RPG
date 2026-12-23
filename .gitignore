@@ -36,6 +36,7 @@ secrets/
 backups/
 logs/
 node_modules/
+voz/modelos/
 dist/
 coverage/
 .vscode/

@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { upgrade } from '../src/schema.ts'
 import { DiscordTable,command } from '../src/discordTable.ts'
 import { configuration,DiscordApi,message,type GatewayInteraction } from '../src/discordApi.ts'
+import { DiscordVoice } from '../src/voiceLink.ts'
 import { gateway,socketUrl } from '../src/discordGateway.ts'
 
 const env={
@@ -116,12 +117,12 @@ class FakeSocket {
   close(){this.closed=true}
   emit(payload:unknown){this.onmessage!({data:JSON.stringify(payload)})}
 }
-function sockets(t:TestContext,onEvent:(event:GatewayInteraction)=>Promise<void>) {
+function sockets(t:TestContext,onEvent:(event:GatewayInteraction)=>Promise<void>,voice?:DiscordVoice) {
   t.mock.timers.enable({apis:['setTimeout']})
   t.mock.method(Math,'random',()=>0.5)
   const connections:FakeSocket[]=[]
   let fatal=0
-  const close=gateway({token,url:'wss://gateway.discord.gg',onEvent,onFatal:code=>{fatal=code},
+  const close=gateway({token,url:'wss://gateway.discord.gg',onEvent,voice,onFatal:code=>{fatal=code},
     connect:url=>{
       assert.match(url,/discord\.gg\/\?v=10/)
       const fake=new FakeSocket()
@@ -257,4 +258,17 @@ test('7C · proposta, consulta e aceite usam respostas efêmeras sem postagem no
   assert.equal(replies.length,3)
   assert.match(replies[0],/morte do personagem/)
   assert.match(replies[2],/aceito/)
+})
+
+test('Gateway da voz usa apenas servidores e estados de voz, com isolamento por servidor',t=>{
+  const wire=new DiscordVoice(config.guild,config.app)
+  const ws=sockets(t,async()=>{},wire).connections[0]
+  ws.emit(hello)
+  assert.equal(ws.sent[0].d.intents,129)
+  ws.emit(ready)
+  ws.emit({op:0,t:'GUILD_CREATE',s:12,d:{id:config.guild,channels:[{type:2,id:guest}],voice_states:[]}})
+  for(const guild_id of [guest,config.guild]) {
+    ws.emit({op:0,t:'VOICE_STATE_UPDATE',s:13,d:{guild_id,user_id:config.host,channel_id:guest}})
+    assert.equal(wire.locations.has(config.host),guild_id===config.guild)
+  }
 })

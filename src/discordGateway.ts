@@ -1,3 +1,4 @@
+import type { DiscordVoice } from './voiceLink.ts'
 import type { GatewayInteraction } from './discordApi.ts'
 
 export function socketUrl(url:string) {
@@ -8,11 +9,12 @@ export function socketUrl(url:string) {
 }
 
 type Options={
+  voice?:DiscordVoice,
   token:string, url:string, onEvent:(event:GatewayInteraction)=>Promise<void>,
   onFatal:(code:number)=>void, connect?:(url:string)=>WebSocket
 }
 
-// Nunca assina mensagens comuns, conteúdo de mensagens, presença ou voz.
+// A voz usa apenas servidor e estados de voz. Não assina mensagens ou presença.
 export function gateway(options:Options) {
   const base=socketUrl(options.url)
   let resume=base,session='',sequence:number|null=null
@@ -38,6 +40,7 @@ export function gateway(options:Options) {
     function finish(code:number) {
       if(current!==ws) return
       current=undefined
+      options.voice?.suspend()
       clear()
       if(stopped) return
       if([4004,4010,4011,4012,4013,4014].includes(code)) {
@@ -54,7 +57,8 @@ export function gateway(options:Options) {
       try {ws.close(4000,'reconnect')} catch {}
     }
     function send(op:number,d:unknown) {
-      try {ws.send(JSON.stringify({op,d}))} catch {again()}
+      if(stopped||current!==ws) return false
+      try {ws.send(JSON.stringify({op,d}));return true} catch {again();return false}
     }
     function heartbeat() {
       waiting=true
@@ -78,7 +82,7 @@ export function gateway(options:Options) {
           }
           beat=setTimeout(tick,ms*Math.random())
           if(session && sequence!==null) send(6,{token:options.token,session_id:session,seq:sequence})
-          else send(2,{token:options.token,intents:0,properties:{os:process.platform,browser:'Autodimiourgia',device:'Autodimiourgia'}})
+          else send(2,{token:options.token,intents:options.voice?129:0,properties:{os:process.platform,browser:'Autodimiourgia',device:'Autodimiourgia'}})
         } else if(op===11) waiting=false
         else if(op===1) heartbeat()
         else if(op===7) again()
@@ -94,6 +98,7 @@ export function gateway(options:Options) {
             retry=0
             console.log('Bot conectado. Use /mesa no canal configurado.')
           }
+          if(options.voice&&session) options.voice.event(t,d,packet=>send(packet.op,packet.d))
           if(t==='INTERACTION_CREATE'&&session)
             void options.onEvent(d).catch(()=>console.error('Resposta não confirmada. Use /mesa cena ou /mesa historico.'))
         }
@@ -102,6 +107,7 @@ export function gateway(options:Options) {
   }
   start()
   return ()=>{
+    options.voice?.reset()
     stopped=true
     clearTimeout(reconnect)
     clear()

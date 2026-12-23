@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { operations,type Voice } from './voice.ts'
 import { legacy } from './sessions.ts'
 import { Director,directions } from './director.ts'
 import { atomic } from './schema.ts'
@@ -32,6 +33,12 @@ export const command={
     sub('ficha','Consultar sua própria ficha em resposta privada'),
     sub('historico','Rever apenas os resultados públicos dos dados',optional('pagina','Número da página',4)),
     sub('fala','Autorizar e publicar uma fala no canal de registro',input('texto','Somente esta frase será enviada ao canal de registro')),
+    sub('voz','Controlar a voz e a escuta voluntária',{name:'opcao',type:3,required:true,description:'Operação',choices:operations}),
+    sub('revisar','Conferir seu próprio trecho de voz antes de usar',
+      {name:'usar',type:3,required:false,description:'Destino da fala',choices:[
+        {name:'Ver em privado',value:'ver'},{name:'Propor ação',value:'acao'},
+        {name:'Publicar fala no canal de transcrição',value:'fala'},{name:'Descartar',value:'descartar'}]},
+      optional('codigo','Código do rascunho privado',8)),
     sub('pausar','Suspender o turno'),sub('continuar','Continuar uma partida pausada'),
     sub('encerrar','Fechar a mesa e invalidar seus botões',input('confirmacao','Digite ENCERRAR',8))
   ]
@@ -49,7 +56,7 @@ type Room={id:number,guia:string,piloto:string|null,limite:number,nome:string,ca
 type Member={usuario:string,ficha:number|null,estado:'convite'|'ativo'|'ausente'|'removido'}
 type State=ReturnType<Lighthouse['state']>
 type Mirror={channel:string,content:string}
-type Result={content:string,private?:boolean,button?:string,copies?:Mirror[],backup?:boolean}
+type Result={content:string,after?:()=>void,private?:boolean,button?:string,copies?:Mirror[],backup?:boolean}
 export const validId=(id:unknown):id is string=>typeof id==='string' && /^[1-9][0-9]{15,19}$/.test(id)
 export function hidden(content:string):Result {return {content,private:true}}
 const invalid=()=>hidden('Esta interação não pertence à sua mesa ou já expirou.')
@@ -83,6 +90,7 @@ function recap(s:State) {
 export class DiscordTable {
   db:DatabaseSync
   game:Lighthouse
+  voice?:Voice
   config:Settings
   constructor(db:DatabaseSync,config:Settings,die?:()=>number) {
     this.db=db
@@ -110,7 +118,7 @@ export class DiscordTable {
     if(button && typeof event.data.custom_id!=='string') return invalid()
     if(!button && (event.type!==2||event.data.type!==1||event.data.name!=='mesa'||entry?.type!==1||
       event.data.options?.length!==1||!command.options.some(o=>o.name===entry.name))) return invalid()
-    const action=button?'dado':entry!.name
+    let action=button?'dado':entry!.name
     const value=(name:string)=>entry?.options?.find(o=>o.name===name)?.value
     const human=(id:unknown):id is string=>{
       if(!validId(id)||id===user.id) return false
@@ -162,6 +170,7 @@ export class DiscordTable {
       if(action==='encerrar') {
         if(!host||value('confirmacao')!=='ENCERRAR') return hidden('Somente o anfitrião pode confirmar com ENCERRAR.')
         this.db.prepare('UPDATE mesas_discord SET encerrada=1 WHERE id=?').run(room.id)
+        this.voice?.close()
         if(campaign) {
           director.settle(this.game,campaign,true)
           this.game.pause(campaign,true)
@@ -176,6 +185,12 @@ export class DiscordTable {
       }
       const s=this.game.state(campaign)
       if(s.sessao!==room.sessao||this.game.game.scene(campaign).sessao!==room.sessao||!s.scene) return invalid()
+      const syncVoice=()=>{
+        if(!this.voice) return
+        const current=this.game.state(campaign)
+        const roster=this.db.prepare("SELECT usuario FROM participantes_discord WHERE mesa=? AND estado='ativo'").all(room.id)
+        this.voice.sync(roster.map(m=>String(m.usuario)),[room.id,current.sessao,current.turno,current.hero.id,current.etapa].join('/'))
+      }
       const reserved=members.filter(m=>m.estado==='convite').length
       const full=s.active.length+reserved>=room.limite
       const targetId=value('jogador')
@@ -224,6 +239,7 @@ export class DiscordTable {
         this.db.prepare("UPDATE participantes_discord SET ficha=?,estado='ativo' WHERE mesa=? AND usuario=?")
           .run(id,room.id,user.id)
         if(agreement) director.activate(user.id)
+        syncVoice()
         const next=this.game.state(campaign)
         const name=safe(next.active.find(h=>h.id===id)!.nome)
         const line=name+(member.ficha?' reencontra o grupo em ':' chega ao grupo em ')+s.scene.title+'.'
@@ -248,9 +264,11 @@ export class DiscordTable {
         this.game.game.record({campanha:campaign,sessao:s.sessao,ator:departing.id,chave:'saida-'+event.id,
           acesso:'mesa',texto:line,cena:{lugar:s.scene.title,data:'Noite da maré',descricao:line}})
         const story=line+director.settle(this.game,campaign)
+        syncVoice()
         const next=this.game.state(campaign)
         if(!next.scene) this.db.prepare('UPDATE mesas_discord SET encerrada=1 WHERE id=?').run(room.id)
         const view=prompt(next)
+        if(!next.scene) this.voice?.close()
         const hint=action==='sair'&&!special&&next.scene?' Para voltar, use /mesa reingressar.':''
         return {...view,content:story+hint+'\n'+view.content,copies:copies(cfg.narration,story),backup:!next.scene}
       }
@@ -258,8 +276,14 @@ export class DiscordTable {
         '\nAtivos '+s.active.length+'/'+room.limite+' · Convites '+reserved)
       if(action==='ficha')
         return hidden(safe(hero.nome)+' · Vida '+hero.vida+' · Investigar +'+hero.investigar+' · Agir +'+hero.agir+' · Convencer +'+hero.convencer+' · XP '+hero.xp)
+      if(action==='voz') {
+        syncVoice()
+        return this.voice?.control(value('opcao')??'',user.id,safe(hero.nome),prompt(s).content,!!s.pausa)
+          ??hidden('Voz indisponível. Use texto.')
+      }
       if(action==='cena') return prompt(s)
       if(action==='pausar') {
+        this.voice?.clear()
         this.game.pause(campaign,true)
         return {content:'Mesa pausada. As ações e os dados estão suspensos. Use /mesa continuar.'}
       }
@@ -268,7 +292,15 @@ export class DiscordTable {
         return prompt(this.game.state(campaign))
       }
       if(s.pausa) return hidden('Mesa pausada. Nenhuma ação registrada.')
-      const text=clean(value('texto'),240)
+      let text=clean(value('texto'),240)
+      if(action==='revisar') {
+        syncVoice()
+        const review=this.voice?.review(user.id,value('usar')??'ver',value('codigo'),clean)
+        if(!review) return hidden('Voz indisponível. Use texto.')
+        if('content' in review) return review
+        action=review.action
+        text=review.text
+      }
       if(action==='fala') {
         if(!cfg.transcript||!text) return hidden('Canal indisponível ou texto inválido.')
         return {content:'Fala encaminhada para publicação.',private:true,
@@ -290,10 +322,12 @@ export class DiscordTable {
       const {check}=this.game.roll(campaign,hero.id,s.pending.pedido)
       const roll=safe(hero.nome)+' · '+receipt(check)
       const story=check.efeito!+director.settle(this.game,campaign)
+      syncVoice()
       const next=this.game.state(campaign)
       if(!next.scene) this.db.prepare('UPDATE mesas_discord SET encerrada=1 WHERE id=?').run(room.id)
       return {
         content:roll+'\n'+story+'\n\n'+prompt(next).content,
+        after:this.voice?.announce(story+' '+(next.scene?.intro??'Fim da aventura.'),!next.scene),
         copies:[...copies(cfg.dice,roll),...copies(cfg.narration,story)],
         backup:!next.scene
       }

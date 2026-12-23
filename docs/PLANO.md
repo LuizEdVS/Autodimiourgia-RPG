@@ -10,7 +10,7 @@
    - **5C · Planejada** · Seleção de fornecedor, autorização e teto global em reais.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
 7. **Em validação** · [Bot do Discord](DISCORD.md) com mesa solo, grupos e participações especiais. O teste de quatro a seis pessoas foi adiado.
-8. Voz com consentimento, controle de custos de áudio e alternativa por texto.
+8. **Em validação** · [Voz local e transcrição](VOZ.md) com consentimento individual e alternativa por texto.
 9. Troca de sistemas e histórias sem misturar mundos.
 10. Relações, reputação, economia e passagem do tempo.
 11. Interface visual, painel financeiro, dados 3D e criação de sistemas.
@@ -92,7 +92,14 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 
 ## Etapa 08 · Voz e transcrição
 
-- [ ] **Áudio e orçamento.** Se a mesa usar serviços pagos de voz, incluir transcrição e narração nos mesmos limites. Testar com minutos simulados e manter a opção por texto quando acabar o orçamento.
+**Versão 0.8.0-beta.1 · Teste local aprovado · Validação em chamada pendente**
+
+- [x] Conectar o Mestre à chamada do anfitrião por solicitação e narrar a cena com a voz pt-BR do Windows. Manter o texto disponível.
+- [x] Pedir autorização individual para cada trecho. Avisar no canal antes de assinar o áudio daquele jogador. Interromper na pausa, saída, perda de conexão ou cancelamento. Sem gravação de áudio em arquivo.
+- [x] Processar uma fala de até 15 segundos por vez, sem escutar durante a narração. Reconhecer “Mestre, pode seguir” e exigir revisão privada. Descartar rascunhos em até 60 segundos.
+- [x] Simular minutos de narração e transcrição com limites por agente, sessão e campanha. Manter a API paga adiada. O modo local não usa saldo.
+- [x] Ensaiar o fluxo com voz sintética, Opus e Whisper Base locais. Duas das três frases foram reconhecidas sem troca de palavras. Medição inicial de cerca de 4,5 segundos para transcrever cada trecho, após a captura.
+- [ ] Conferir entrada, narração, escuta e cancelamento no servidor com uma pessoa. Depois, testar as duas contas na mesma chamada, identificar erros de atribuição, falas sobrepostas e atrasos. A conexão real de voz ainda não foi validada.
 
 ## Etapa 11 · Painel financeiro do RPG
 

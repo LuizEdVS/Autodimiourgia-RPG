@@ -82,3 +82,13 @@ export function reserveCost(db:DatabaseSync,id:number,session:number,agent:strin
     return result.changes===1
   })
 }
+
+// Só para ensaio. A voz local não consulta nem consome saldo.
+export function simulateAudio(db:DatabaseSync,id:number,session:number,agent:'transcricao'|'narracao',
+  key:string,seconds:number,centsPerMinute:number) {
+  if(!budget(db,id,session,agent)?.simulation||!key.trim()) return false
+  validate(seconds)
+  validate(centsPerMinute)
+  if(!seconds||!centsPerMinute) return false
+  return reserveCost(db,id,session,agent,'audio-'+agent+'-'+key,Math.ceil(seconds*centsPerMinute/60))
+}

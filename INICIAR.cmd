@@ -28,6 +28,9 @@ exit /b %errorlevel%
 :start
 if /I "%~1"=="teste" (
   "%NODE_EXE%" src/cli.ts vila
+) else if /I "%~1"=="preparar-voz" (
+  "%NODE_EXE%" src/voiceCheck.ts --preparar
+  if not errorlevel 0 goto fail
 ) else if /I "%~1"=="configurar-discord" (
   "%NODE_EXE%" src/cli.ts configurar-discord
 ) else if /I "%~1"=="discord" (

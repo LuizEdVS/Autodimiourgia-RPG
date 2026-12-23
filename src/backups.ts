@@ -90,13 +90,14 @@ export function backups(file:string) {
 function installRuntime(target:string) {
   mkdirSync(target,{mode:0o700})
   mkdirSync(join(target,'src'),{mode:0o700})
+  mkdirSync(join(target,'voz'),{mode:0o700})
   writeFileSync(join(target,'.restaurada.local.json'),'{}',{flag:'wx'})
   const sources=[
     'actions','adventureMenu','backups','budget','campaigns','cli','discord','discordApi','discordDemo','discordGateway','discordTable','discordSetup','familyMenu','familyPage','generations','legacyDemo',
     'lighthouse','memories','memoryDemo','memoryMenu','menu','migration','narrator','schema','schemaV4',
-    'schemaV5','schemaV7','schemaV8','schemaV9','schemaV10','director','sessions','storage','vila'
+    'schemaV5','schemaV7','schemaV8','schemaV9','schemaV10','director','voice','voiceLink','speech','voiceCheck','sessions','storage','vila'
   ].map(n=>n+'.ts')
-  for(const path of ['INICIAR.cmd','DISCORD.cmd','package.json','.gitignore',...sources.map(n=>join('src',n))]) {
+  for(const path of ['INICIAR.cmd','DISCORD.cmd','PREPARAR_VOZ.cmd','voz/package.json','voz/pnpm-lock.yaml','package.json','.gitignore',...sources.map(n=>join('src',n))]) {
     const origin=join(app,path)
     regular(origin)
     copyFileSync(origin,join(target,path),constants.COPYFILE_EXCL)

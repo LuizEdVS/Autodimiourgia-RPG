@@ -1,6 +1,6 @@
 # Discord solo ou em grupo · O Farol das Marés
 
-A versão 0.7.0-beta.7 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. O bot ainda não ouve, grava ou fala. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
+A versão 0.8.0-beta.1 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. A [voz local opcional](VOZ.md) permite ouvir a cena e autorizar uma fala de cada vez. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
 
 ## Primeiro, experimente sem uma conta
 
@@ -56,11 +56,11 @@ try {
 
 O registro cria ou atualiza somente o comando **/mesa** dessa aplicação no servidor indicado. Se já registrou a mesma versão, pode executar só o segundo comando com o ambiente configurado. Em outros sistemas use `node src/cli.ts registrar` e `node src/cli.ts discord`. O programa não carrega arquivos .env automaticamente.
 
-Os três canais opcionais devem ser de texto, distintos, no mesmo servidor e restritos aos participantes. A narração e os resultados continuam aparecendo no canal principal. As cópias opcionais podem falhar sem invalidar a rolagem. O histórico de falas recebe somente o texto que a pessoa enviar por **/mesa fala**. Cada envio autoriza só aquela frase. Esse registro é manual e não transcreve áudio.
+Os três canais opcionais devem ser de texto, distintos, no mesmo servidor e restritos aos participantes. A narração e os resultados continuam aparecendo no canal principal. As cópias opcionais podem falhar sem invalidar a rolagem. O canal de transcrição recebe apenas o texto autorizado em **/mesa fala** ou confirmado como fala em **/mesa revisar**.
 
 ## Jogar
 
-**Atualização para a 7C, beta.7** · Pause a mesa se estiver jogando e desligue a instância antiga com Ctrl+C. No programa atualizado, abra **DISCORD.cmd**, use **3** e confirme com **REGISTRAR**. Use o mesmo banco, canal e anfitrião. Após a conexão, recupere a partida com `/mesa cena` ou `/mesa continuar`. O banco v10 preserva as fichas e mesas anteriores. As duplas migradas da 7A começam a acumular XP a partir da migração.
+**Atualização para a etapa 8** · Pause a mesa se estiver jogando e desligue a instância antiga com Ctrl+C. No programa atualizado, abra **DISCORD.cmd**, use **3** e confirme com **REGISTRAR**. Use o mesmo banco, canal e anfitrião. Após a conexão, recupere a partida com `/mesa cena` ou `/mesa continuar`. O banco v10 preserva as fichas e mesas anteriores. As duplas migradas da 7A começam a acumular XP a partir da migração.
 
 Na beta.6, `/mesa continuar` substitui `/mesa retomar` e `/mesa reingressar` substitui `/mesa retornar`. A partida e as fichas permanecem no mesmo banco.
 

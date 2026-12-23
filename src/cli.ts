@@ -40,7 +40,7 @@ try {
     else if(command==='discord') await discord(target,false)
     else {
       const result=initialize(target)
-      console.log('Autodimiourgia RPG | Etapa 07')
+      console.log('Autodimiourgia RPG | Etapa 08')
       console.log('Pasta privada: ' + result.path)
       console.log(result.existing ? 'Banco local reconhecido e preservado.' : 'Banco local criado.')
       if (command==='mesa') await menu(result.file)
