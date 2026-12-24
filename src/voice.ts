@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { decode,synthesize,transcribe } from './speech.ts'
+import { decode,synthesize,transcribe,SpeechError } from './speech.ts'
 import { DiscordVoice,type AudioLink } from './voiceLink.ts'
 
 export const operations=[
@@ -11,14 +11,14 @@ export const operations=[
   ['sair','Desconectar o Mestre']
 ].map(([value,name])=>({name,value}))
 
-type Draft={text:string,code:string,turn:string,expires:number}
+type Draft={text:string,code:string,turn:string,expires:number,source:'voz'|'manual'|'ajuste'}
 type Reply={content:string,private?:boolean,after?:()=>void}
 const notice=(content:string):Reply=>({content,private:true})
 const unavailable='Voz indisponível. Consulte /mesa voz com estado ou use /mesa acao por texto.'
+// Só remove o marcador no fim. Não infere um comando a partir de palavras parecidas.
+const ending=/(?:^|[\s\p{P}]+)mestre[\s\p{P}]+pode[\s\p{P}]+seguir[\s\p{P}]*$/iu
 export function utterance(text:string) {
-  const phrase=/[\s,.:;!?-]+mestre[\s,.:;!?-]+pode\s+seguir[\s.!?,…]*$/iu
-  if(!phrase.test(text)) return ''
-  return text.replace(phrase,'').trim()
+  return ending.test(text)?text.replace(ending,'').trim():''
 }
 const local={
   async hear(frames:Buffer[],signal:AbortSignal) {return transcribe(decode(frames),signal)},
@@ -128,39 +128,61 @@ export class Voice {
     this.#drafts.delete(user)
     this.#status.set(user,'Aguarde o fim da fala e a transcrição.')
     // A assinatura só começa após a entrega do aviso público.
-    return {content:'Escuta autorizada por '+name+' por até 15 s. Termine com “Mestre, pode seguir”. Depois use /mesa revisar. Para cancelar, /mesa voz com parar.',
+    return {content:'Escuta autorizada por '+name+' por até 15 s. Termine com “Mestre, pode seguir”. Confira o rascunho privado com /mesa revisar, mesmo se o final falhar. Para cancelar, /mesa voz com parar.',
       after:()=>{if(!signal.aborted) void this.#hear(link,user,signal)}}
   }
   async #hear(link:AudioLink,user:string,signal:AbortSignal) {
     try {
       const frames=await link.listen(user,signal)
       signal.throwIfAborted()
-      const text=utterance(await this.#engine.hear(frames,signal))
+      const raw=(await this.#engine.hear(frames,signal)).replace(/\s+/gu,' ').trim()
       signal.throwIfAborted()
       if(!this.#present(user)) return
-      if(!text||text.length>240) {
-        this.#status.set(user,'Sem frase final reconhecida ou fala muito longa. Trecho descartado. Repita ou use texto.')
-        return
+      const marked=ending.test(raw)
+      const text=marked?utterance(raw):raw
+      if(!raw) this.#status.set(user,'Recebi áudio, mas não reconheci palavras. Confira o volume do microfone ou use texto.')
+      else if(!text) this.#status.set(user,'Reconheci apenas “Mestre, pode seguir”. Diga a ação antes dessa frase.')
+      else if(text.length>240) this.#status.set(user,'A transcrição tem '+text.length+' caracteres. O limite é 240. Divida a fala e tente novamente.')
+      else {
+        const code=randomUUID().slice(0,8)
+        const expires=Date.now()+60000
+        this.#drafts.set(user,{text,code,turn:this.#turn,expires,source:marked?'voz':'manual'})
+        this.#status.delete(user)
+        setTimeout(()=>{if(this.#drafts.get(user)?.expires===expires) this.#drafts.delete(user)},60000).unref()
       }
-      const code=randomUUID().slice(0,8)
-      const draft={text,code,turn:this.#turn,expires:Date.now()+60000}
-      this.#drafts.set(user,draft)
-      this.#status.delete(user)
-      setTimeout(()=>{if(this.#drafts.get(user)?.code===code) this.#drafts.delete(user)},60000).unref()
-    } catch {
-      if(!signal.aborted) this.#status.set(user,'Não foi possível transcrever. Confira PREPARAR_VOZ.cmd ou use texto.')
+    } catch(error) {
+      if(!signal.aborted) this.#status.set(user,error instanceof SpeechError?error.message:
+        'Falha ao processar o áudio. Confira PREPARAR_VOZ.cmd ou use texto.')
     } finally {
       if(!signal.aborted) {this.#listener='';void this.#play()}
     }
   }
-  review(user:string,use:string,code:string|undefined,clean:(value:unknown,max:number)=>string):
+  review(user:string,use:string,code:string|undefined,clean:(value:unknown,max:number)=>string,edit?:string):
     Reply|{action:'acao'|'fala',text:string} {
     const d=this.#drafts.get(user)
     if(!d||d.expires<=Date.now()||d.turn!==this.#turn||!this.#present(user)) return notice(this.#status.get(user)??'Sem rascunho disponível.')
+    if(use==='descartar') {this.#drafts.delete(user);return notice('Rascunho descartado.')}
+    if(edit!==undefined) {
+      if(use!=='ver'||d.code!==code) return notice('Para corrigir em privado, informe o código e o ajuste sem escolher ação ou fala.')
+      const corrected=clean(edit,240)
+      if(!corrected) return notice('Ajuste inválido. Use uma linha com até 240 caracteres, sem links ou credenciais.')
+      d.text=corrected
+      d.source='ajuste'
+      d.code=randomUUID().slice(0,8)
+    }
     const text=clean(d.text,240)
-    if(!text||use==='descartar') {this.#drafts.delete(user);return notice('Rascunho descartado.')}
-    if(use==='ver') return notice('Confira o trecho · '+text+'\nPara usar, escolha acao ou fala em /mesa revisar com o código '+d.code+
-      '. A fala será publicada e a ação confirmada fica no diário. Se houver erro, descarte e use texto. Expira em até 60 s.')
+    if(!text) {
+      this.#drafts.delete(user)
+      return notice('Trecho bloqueado pelo filtro de privacidade. Use texto sem links ou credenciais.')
+    }
+    if(use==='ver') {
+      const header=d.source==='manual'?'Não reconheci a frase final. Confira se a fala está completa.':
+        d.source==='ajuste'?'Ajuste salvo em privado. Confira antes de usar.':'Confira o trecho.'
+      const seconds=Math.ceil((d.expires-Date.now())/1000)
+      return notice(header+'\n“'+text+'”\nEm /mesa revisar, use o código '+d.code+
+        ' e escolha ação ou fala. A fala será publicada. Para corrigir, informe só o código e o campo ajuste.'+
+        ' Para apagar, escolha descartar. Expira em '+seconds+' s.')
+    }
     if((use!=='acao'&&use!=='fala')||code!==d.code) return notice('Confira o código em /mesa revisar.')
     this.#drafts.delete(user)
     return {action:use,text}

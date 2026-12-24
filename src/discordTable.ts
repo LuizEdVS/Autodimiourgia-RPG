@@ -38,7 +38,8 @@ export const command={
       {name:'usar',type:3,required:false,description:'Destino da fala',choices:[
         {name:'Ver em privado',value:'ver'},{name:'Propor ação',value:'acao'},
         {name:'Publicar fala no canal de transcrição',value:'fala'},{name:'Descartar',value:'descartar'}]},
-      optional('codigo','Código do rascunho privado',8)),
+      optional('codigo','Código do rascunho privado',8),
+      optional('ajuste','Texto completo corrigido. Informe o código e deixe o destino em branco.',240)),
     sub('pausar','Suspender o turno'),sub('continuar','Continuar uma partida pausada'),
     sub('encerrar','Fechar a mesa e invalidar seus botões',input('confirmacao','Digite ENCERRAR',8))
   ]
@@ -295,7 +296,7 @@ export class DiscordTable {
       let text=clean(value('texto'),240)
       if(action==='revisar') {
         syncVoice()
-        const review=this.voice?.review(user.id,value('usar')??'ver',value('codigo'),clean)
+        const review=this.voice?.review(user.id,value('usar')??'ver',value('codigo'),clean,value('ajuste'))
         if(!review) return hidden('Voz indisponível. Use texto.')
         if('content' in review) return review
         action=review.action

@@ -1,6 +1,6 @@
 # Autodimiourgia RPG
 
-**v0.8.0-beta.1 · 5A concluída · 5B adiada · Etapa 8 · Voz em validação · Mesa local em português**
+**v0.8.0-beta.2 · 5A concluída · 5B adiada · Etapa 8 · Voz em validação · Mesa local em português**
 
 O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 
@@ -18,7 +18,7 @@ A opção **22** demonstra a partida de duas contas fictícias e o bloqueio de u
 
 ### Voz local no Windows
 
-Use **PREPARAR_VOZ.cmd** uma vez para instalar e testar a voz. Na partida, entre na chamada e escolha `/mesa voz` com `entrar`. Use `narrar` para ouvir a cena e `ouvir` para autorizar uma fala. Diga “Mestre, pode seguir” no fim e confira `/mesa revisar`. [Veja o roteiro de teste, as permissões e a privacidade](docs/VOZ.md).
+Use **PREPARAR_VOZ.cmd** uma vez para instalar e testar a voz. Na partida, entre na chamada e escolha `/mesa voz` com `entrar`. Use `narrar` para ouvir a cena e `ouvir` para autorizar uma fala. Diga “Mestre, pode seguir” no fim. Em `/mesa revisar`, confira ou corrija o rascunho privado mesmo se o bot perder a frase final. [Veja o roteiro de teste, as permissões e a privacidade](docs/VOZ.md).
 
 ### Participações especiais
 

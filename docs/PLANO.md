@@ -92,14 +92,16 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 
 ## Etapa 08 · Voz e transcrição
 
-**Versão 0.8.0-beta.1 · Teste local aprovado · Validação em chamada pendente**
+**Versão 0.8.0-beta.2 · Narração ouvida na chamada · Escuta em validação**
 
 - [x] Conectar o Mestre à chamada do anfitrião por solicitação e narrar a cena com a voz pt-BR do Windows. Manter o texto disponível.
 - [x] Pedir autorização individual para cada trecho. Avisar no canal antes de assinar o áudio daquele jogador. Interromper na pausa, saída, perda de conexão ou cancelamento. Sem gravação de áudio em arquivo.
 - [x] Processar uma fala de até 15 segundos por vez, sem escutar durante a narração. Reconhecer “Mestre, pode seguir” e exigir revisão privada. Descartar rascunhos em até 60 segundos.
 - [x] Simular minutos de narração e transcrição com limites por agente, sessão e campanha. Manter a API paga adiada. O modo local não usa saldo.
 - [x] Ensaiar o fluxo com voz sintética, Opus e Whisper Base locais. Duas das três frases foram reconhecidas sem troca de palavras. Medição inicial de cerca de 4,5 segundos para transcrever cada trecho, após a captura.
-- [ ] Conferir entrada, narração, escuta e cancelamento no servidor com uma pessoa. Depois, testar as duas contas na mesma chamada, identificar erros de atribuição, falas sobrepostas e atrasos. A conexão real de voz ainda não foi validada.
+- [x] Confirmar entrada e narração em chamada real no teste solo. A versão anterior descartou duas falas curtas sem informar qual parte não reconheceu.
+- [x] Dar até 3 segundos de pausa entre os trechos, ajustar o volume baixo e oferecer revisão privada mesmo quando a frase final não for reconhecida. Permitir correção com novo código, sem ampliar o prazo.
+- [ ] Repetir a escuta solo na beta.2. Conferir o rascunho, corrigir, confirmar uma ação e testar o cancelamento. Depois, validar duas contas na mesma chamada e medir erros de atribuição, falas sobrepostas e atrasos.
 
 ## Etapa 11 · Painel financeiro do RPG
 

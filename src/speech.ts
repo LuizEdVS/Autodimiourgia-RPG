@@ -74,6 +74,8 @@ export function* packets(audio:Buffer) {
   } finally {encoder.delete()}
 }
 
+// Somente mensagens fixas podem chegar à revisão privada.
+export class SpeechError extends Error {}
 export function decode(frames:Buffer[]) {
   const Opus=packages('opusscript')
   const decoder=new Opus(16000,1,Opus.Application.VOIP)
@@ -82,10 +84,15 @@ export function decode(frames:Buffer[]) {
   try {
     for(const frame of frames) {
       const raw=decoder.decode(frame)
-      if(n+raw.length/2>samples.length) throw Error('Trecho longo demais.')
+      if(n+raw.length/2>samples.length) throw new SpeechError('O áudio ultrapassou 15 segundos. Tente uma fala mais curta.')
       for(let i=0;i<raw.length;i+=2) samples[n++]=raw.readInt16LE(i)/32768
     }
-    if(n<3200) throw Error('Trecho curto demais.')
+    if(n<3200) throw new SpeechError('Chegou menos de 0,2 segundo de áudio. Aguarde o aviso e confira o microfone no Discord.')
+    let peak=0
+    for(let i=0;i<n;i++) peak=Math.max(peak,Math.abs(samples[i]))
+    if(peak<0.001) throw new SpeechError('O áudio chegou quase mudo. Confira o microfone e o volume de entrada no Discord.')
+    const gain=Math.min(8,0.7/peak)
+    if(gain>1) for(let i=0;i<n;i++) samples[i]*=gain
     return samples.subarray(0,n)
   } finally {decoder.delete()}
 }
@@ -123,7 +130,7 @@ export function transcribe(audio:Float32Array,signal:AbortSignal):Promise<string
       done=true
       signal.removeEventListener('abort',fail)
       clearTimeout(timer)
-      if(typeof result==='string'&&result.trim()) resolve(result.trim())
+      if(typeof result==='string') resolve(result.trim())
       else {worker.kill();reject(Error('Transcrição indisponível.'))}
     }
     signal.addEventListener('abort',fail,{once:true})

@@ -99,7 +99,12 @@ test('conversa casual, outro canal, bots e usuário sem vínculo não viram coma
   assert.ok(send(outside,'voz',{opcao:'ouvir'}).private)
   assert.ok(send(app,'voz',{opcao:'ouvir'}).private)
   say('Conversa sem comando final')
-  assert.match((await listen()).content,/descartado/)
+  const draft=await listen()
+  assert.equal(message(draft).flags,64)
+  assert.match(draft.content,/Não reconheci a frase final/)
+  assert.equal(draft.copies,undefined)
+  assert.equal(table.game.state(1).pending,undefined)
+  assert.match(send(host,'revisar',{usar:'descartar'}).content,/descartado/)
   assert.deepEqual(heard,[host])
 })
 
@@ -162,12 +167,15 @@ test('o fluxo para no silêncio, em 15 segundos ou ao revogar o consentimento',a
   const stream=new PassThrough()
   const data=capture(stream,ac.signal)
   stream.write(Buffer.from('opus'))
-  t.mock.timers.tick(1500)
-  assert.equal((await data).length,1)
+  t.mock.timers.tick(2100)
+  assert.equal(stream.destroyed,false)
+  stream.write(Buffer.from('final'))
+  t.mock.timers.tick(3000)
+  assert.equal((await data).length,2)
   assert.ok(stream.destroyed)
   const empty=capture(new PassThrough(),ac.signal)
   t.mock.timers.tick(15000)
-  await assert.rejects(empty)
+  await assert.rejects(empty,/Não recebi áudio/)
   const other=new PassThrough()
   const cancelled=capture(other,ac.signal)
   ac.abort()
@@ -210,4 +218,75 @@ test('uma frase ambígua não propõe uma ação mesmo após confirmar o rascunh
   const codigo=draft.content.match(/código ([0-9a-f]{8})/)![1]
   assert.match(send(host,'revisar',{usar:'acao',codigo}).content,/intenção principal/)
   assert.equal(table.game.state(1).pending,undefined)
+})
+
+test('fala do teste solo aceita pausas, pontuação e quebra de linha sem confundir negação',async t=>{
+  const {join,listen,say}=setup(t)
+  join()
+  for(const line of ['Vou investigar a torre. Mestre, pode seguir.', 'Vou investigar a torre… Mestre — pode, seguir!”',
+    'Vou investigar a torre!\nMESTRE: PODE\nSEGUIR']) {
+    say(line)
+    const preview=await listen()
+    assert.match(preview.content,/“Vou investigar a torre”/)
+    assert.doesNotMatch(preview.content,/Não reconheci/)
+  }
+  assert.equal(utterance('Vou investigar a torre. Mestre, não pode seguir.'),'')
+  assert.equal(utterance('Vou investigar a torre. Mestre, pode seguir amanhã?'),'')
+})
+
+test('sem o final, o autor recupera o rascunho em privado e só o usa depois de confirmar',async t=>{
+  const {join,listen,say,send,table}=setup(t)
+  join()
+  say('Vou investigar a torre.')
+  const preview=await listen()
+  assert.equal(message(preview).flags,64)
+  assert.match(preview.content,/Não reconheci a frase final/)
+  assert.match(preview.content,/Vou investigar a torre/)
+  assert.equal(preview.copies,undefined)
+  const codigo=preview.content.match(/código ([0-9a-f]{8})/)![1]
+  assert.doesNotMatch(send(friend,'revisar').content,/Vou investigar/)
+  assert.doesNotMatch(send(host,'resumo').content,/Vou investigar/)
+  assert.equal(send(friend,'revisar',{usar:'acao',codigo}).button,undefined)
+  assert.equal(table.game.state(1).pending,undefined)
+  assert.ok(send(host,'revisar',{usar:'acao',codigo}).button)
+  assert.equal(table.game.state(1).pending.pericia,'investigar')
+  assert.equal(table.game.state(1).history.length,0)
+})
+
+test('corrigir em privado invalida o código anterior, sem publicar, executar ou estender o prazo',async t=>{
+  const {join,listen,say,send,table}=setup(t)
+  join()
+  const now=Date.now()
+  const clock=t.mock.method(Date,'now',()=>now)
+  say('Vou investigar a porta. Mestre, pode sorrir.')
+  const original=await listen()
+  const codigo=original.content.match(/código ([0-9a-f]{8})/)![1]
+  const ajuste='Vou investigar a torre.'
+  assert.equal(send(host,'revisar',{usar:'fala',codigo,ajuste}).copies,undefined)
+  assert.equal(send(host,'revisar',{usar:'acao',codigo,ajuste}).button,undefined)
+  assert.doesNotMatch(send(friend,'revisar',{codigo,ajuste}).content,/torre/)
+  assert.match(send(host,'revisar',{codigo,ajuste:'https://example.com'}).content,/inválido/)
+  clock.mock.mockImplementation(()=>now+40000)
+  const review=send(host,'revisar',{codigo,ajuste})
+  assert.equal(message(review).flags,64)
+  assert.match(review.content,/“Vou investigar a torre\.”/)
+  const next=review.content.match(/código ([0-9a-f]{8})/)![1]
+  assert.notEqual(codigo,next)
+  assert.equal(send(host,'revisar',{usar:'acao',codigo}).button,undefined)
+  assert.equal(table.game.state(1).pending,undefined)
+  clock.mock.mockImplementation(()=>now+61000)
+  assert.equal(send(host,'revisar',{usar:'acao',codigo:next}).button,undefined)
+})
+
+test('revisão separa ausência de palavras, só marcador, excesso de caracteres e conteúdo bloqueado',async t=>{
+  const {join,listen,say,send}=setup(t)
+  join()
+  for(const [line,expected] of [['  ',/não reconheci palavras/],['Mestre, pode seguir.',/apenas/],
+    ['a'.repeat(241)+' Mestre pode seguir',/241 caracteres/],['https://example.org',/privacidade/]] as const) {
+    say(line)
+    const response=await listen()
+    assert.match(response.content,expected)
+    assert.doesNotMatch(response.content,/example\.org|código [0-9a-f]{8}/)
+    assert.equal(send(host,'revisar',{usar:'fala'}).copies,undefined)
+  }
 })

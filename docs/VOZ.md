@@ -1,6 +1,6 @@
 # Voz e transcrição no Discord
 
-A voz é opcional. O bot entra na chamada do anfitrião e escuta **uma fala autorizada por vez**. Os comandos e os dados continuam no canal de texto. Esta versão foi testada com áudio sintético e uma conexão simulada. A chamada real ainda precisa de validação.
+A voz é opcional. O bot entra na chamada do anfitrião e escuta **uma fala autorizada por vez**. Os comandos e os dados continuam no canal de texto. A narração foi ouvida na chamada real. A revisão da escuta na beta.2 ainda precisa ser conferida no Discord.
 
 ## Primeiro uso no Windows
 
@@ -22,13 +22,15 @@ Abra uma partida com `/mesa abrir` e entre em um canal de voz comum do mesmo ser
 | `parar` | Qualquer participante interrompe áudio e escuta e apaga os rascunhos. A mesa segue por texto. |
 | `sair` | O anfitrião desconecta a voz sem encerrar a partida. |
 
-Espere o Mestre acabar de falar. Selecione `ouvir` e diga **“Vou investigar a torre. Mestre, pode seguir.”** Fale a frase inteira, sem deixar uma pausa longa no meio. A escuta termina após 1,5 segundo sem pacotes de áudio ou em 15 segundos. O reconhecimento ocorre localmente e pode levar alguns segundos.
+Espere o Mestre acabar de falar. Selecione `ouvir` e diga **“Vou investigar a torre. Mestre, pode seguir.”** A escuta termina após 3 segundos sem receber áudio ou ao atingir o limite total de 15 segundos. O reconhecimento ocorre localmente e pode levar alguns segundos.
 
-Use `/mesa revisar` sem parâmetros. Só você vê seu rascunho. Se ainda estiver processando, repita a consulta. A frase final apenas prepara a revisão. Sem ela, o trecho é descartado.
+Use `/mesa revisar` sem parâmetros. Só você vê seu rascunho. Se ainda estiver processando, repita a consulta. Quando o bot reconhece a frase final, remove esse trecho. Se não reconhecer, mostra em privado o texto captado para você conferir. Nenhuma ação ou publicação ocorre só por falar. Mesmo sem o final, você pode confirmar o trecho com o código.
 
 - **Ação** · Se o texto estiver correto, use `/mesa revisar` com `usar:acao` e o código exibido. O bot verifica o turno e a intenção. Clique em **Rolar d20** somente depois de conferir a perícia. Uma interpretação ambígua pede esclarecimento.
 - **Fala** · Com `usar:fala` e o código, a frase é publicada no canal opcional de transcrição, com o nome do personagem. Isso não consome o turno.
-- **Correção** · Se o texto estiver errado, selecione `usar:descartar`. Repita a escuta ou use `/mesa acao` ou `/mesa fala` por escrito. Nunca confirme uma frase só para ver o resultado.
+- **Correção** · Para corrigir uma palavra, use `/mesa revisar` com `codigo` e o campo `ajuste` contendo a frase inteira corrigida. Deixe `usar` em branco. Confira o novo rascunho e confirme com o novo código. O prazo original continua valendo. Para apagar, escolha `usar:descartar`.
+
+Se a revisão indicar que o áudio não chegou ou ficou quase mudo, confira a entrada de voz no Discord. Se o bot entendeu apenas a frase final, espere o aviso de escuta antes de dizer a ação. Trechos com mais de 240 caracteres devem ser divididos. Links e credenciais detectados pelo filtro são descartados.
 
 ## Limites e privacidade
 

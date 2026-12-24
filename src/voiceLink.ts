@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream'
-import { packages,packets } from './speech.ts'
+import { packages,packets,SpeechError } from './speech.ts'
 
 export type Packet={op:number,d:any}
 export type Send=(packet:Packet)=>boolean
@@ -22,7 +22,11 @@ export function capture(stream:Readable,signal:AbortSignal):Promise<Buffer[]> {
       signal.removeEventListener('abort',stop)
       stream.destroy()
       if(ok&&frames.length) resolve(frames)
-      else {frames.length=0;reject(Error('Escuta interrompida.'))}
+      else {
+        frames.length=0
+        reject(ok?new SpeechError('Não recebi áudio da sua conta. Confira se está na chamada e com o microfone aberto.'):
+          Error('Escuta interrompida.'))
+      }
     }
     stream.on('error',stop).on('end',()=>finish(true)).on('close',stop)
     signal.addEventListener('abort',stop,{once:true})
@@ -32,7 +36,7 @@ export function capture(stream:Readable,signal:AbortSignal):Promise<Buffer[]> {
       if(!Buffer.isBuffer(b)||b.length>4096||frames.length>=1500) return stop()
       frames.push(Buffer.from(b))
       clearTimeout(quiet)
-      quiet=setTimeout(()=>finish(true),1500)
+      quiet=setTimeout(()=>finish(true),3000)
     })
   })
 }
