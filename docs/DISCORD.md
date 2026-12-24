@@ -1,6 +1,6 @@
 # Discord solo ou em grupo · O Farol das Marés
 
-A versão 0.8.0-beta.2 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. A [voz local opcional](VOZ.md) permite ouvir a cena e autorizar uma fala de cada vez. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
+A versão 0.8.0-beta.3 usa o chat da chamada ou um canal de texto da mesma comunidade. Os jogadores podem ficar na chamada enquanto escrevem. O programa roda em um único computador ligado e conectado. A [voz local opcional](VOZ.md) permite ouvir a cena e autorizar uma fala de cada vez. A narração usa as regras locais e o modo Discord não usa a API da OpenAI.
 
 ## Primeiro, experimente sem uma conta
 

@@ -16,7 +16,7 @@ type Reply={content:string,private?:boolean,after?:()=>void}
 const notice=(content:string):Reply=>({content,private:true})
 const unavailable='Voz indisponível. Consulte /mesa voz com estado ou use /mesa acao por texto.'
 // Só remove o marcador no fim. Não infere um comando a partir de palavras parecidas.
-const ending=/(?:^|[\s\p{P}]+)mestre[\s\p{P}]+pode[\s\p{P}]+seguir[\s\p{P}]*$/iu
+const ending=/(?:^|[\s\p{P}]+)mestre[\s\p{P}]+pode[\s\p{P}]+(?:seguir|prosseguir)[\s\p{P}]*$/iu
 export function utterance(text:string) {
   return ending.test(text)?text.replace(ending,'').trim():''
 }
@@ -141,7 +141,7 @@ export class Voice {
       const marked=ending.test(raw)
       const text=marked?utterance(raw):raw
       if(!raw) this.#status.set(user,'Recebi áudio, mas não reconheci palavras. Confira o volume do microfone ou use texto.')
-      else if(!text) this.#status.set(user,'Reconheci apenas “Mestre, pode seguir”. Diga a ação antes dessa frase.')
+      else if(!text) this.#status.set(user,'Reconheci apenas a frase final. Diga a ação antes dela.')
       else if(text.length>240) this.#status.set(user,'A transcrição tem '+text.length+' caracteres. O limite é 240. Divida a fala e tente novamente.')
       else {
         const code=randomUUID().slice(0,8)

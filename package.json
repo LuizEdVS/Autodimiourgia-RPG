@@ -1,6 +1,6 @@
 {
   "name": "autodimiourgia-rpg",
-  "version": "0.8.0-beta.2",
+  "version": "0.8.0-beta.3",
   "private": true,
   "type": "module",
   "description": "Base local de uma mesa de RPG com dados privados externos.",

@@ -92,7 +92,7 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 
 ## Etapa 08 · Voz e transcrição
 
-**Versão 0.8.0-beta.2 · Narração ouvida na chamada · Escuta em validação**
+**Versão 0.8.0-beta.3 · Escuta e ajuste privado testados em chamada · Precisão em validação**
 
 - [x] Conectar o Mestre à chamada do anfitrião por solicitação e narrar a cena com a voz pt-BR do Windows. Manter o texto disponível.
 - [x] Pedir autorização individual para cada trecho. Avisar no canal antes de assinar o áudio daquele jogador. Interromper na pausa, saída, perda de conexão ou cancelamento. Sem gravação de áudio em arquivo.
@@ -101,7 +101,9 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 - [x] Ensaiar o fluxo com voz sintética, Opus e Whisper Base locais. Duas das três frases foram reconhecidas sem troca de palavras. Medição inicial de cerca de 4,5 segundos para transcrever cada trecho, após a captura.
 - [x] Confirmar entrada e narração em chamada real no teste solo. A versão anterior descartou duas falas curtas sem informar qual parte não reconheceu.
 - [x] Dar até 3 segundos de pausa entre os trechos, ajustar o volume baixo e oferecer revisão privada mesmo quando a frase final não for reconhecida. Permitir correção com novo código, sem ampliar o prazo.
-- [ ] Repetir a escuta solo na beta.2. Conferir o rascunho, corrigir, confirmar uma ação e testar o cancelamento. Depois, validar duas contas na mesma chamada e medir erros de atribuição, falas sobrepostas e atrasos.
+- [x] Testar a escuta e corrigir um rascunho em privado no Discord. Em duas tentativas na beta.2, uma transcrição errou a ação e a outra acertou a ação mas trocou o final por “Mestre, pode prosseguir”.
+- [x] Aceitar também “Mestre, pode prosseguir” no final, mantendo a confirmação por código. Testado localmente na beta.3.
+- [ ] Retestar o final alternativo na chamada, medir a precisão das ações, confirmar uma ação e testar o cancelamento. Depois, validar duas contas na mesma chamada e medir erros de atribuição, falas sobrepostas e atrasos.
 
 ## Etapa 11 · Painel financeiro do RPG
 

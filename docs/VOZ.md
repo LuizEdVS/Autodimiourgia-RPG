@@ -1,6 +1,6 @@
 # Voz e transcrição no Discord
 
-A voz é opcional. O bot entra na chamada do anfitrião e escuta **uma fala autorizada por vez**. Os comandos e os dados continuam no canal de texto. A narração foi ouvida na chamada real. A revisão da escuta na beta.2 ainda precisa ser conferida no Discord.
+A voz é opcional. O bot entra na chamada do anfitrião e escuta **uma fala autorizada por vez**. Os comandos e os dados continuam no canal de texto. A narração foi ouvida na chamada real. A escuta e a correção privada funcionaram na chamada solo. A precisão da transcrição ainda varia.
 
 ## Primeiro uso no Windows
 
@@ -22,7 +22,7 @@ Abra uma partida com `/mesa abrir` e entre em um canal de voz comum do mesmo ser
 | `parar` | Qualquer participante interrompe áudio e escuta e apaga os rascunhos. A mesa segue por texto. |
 | `sair` | O anfitrião desconecta a voz sem encerrar a partida. |
 
-Espere o Mestre acabar de falar. Selecione `ouvir` e diga **“Vou investigar a torre. Mestre, pode seguir.”** A escuta termina após 3 segundos sem receber áudio ou ao atingir o limite total de 15 segundos. O reconhecimento ocorre localmente e pode levar alguns segundos.
+Espere o Mestre acabar de falar. Selecione `ouvir` e diga **“Vou investigar a torre. Mestre, pode seguir.”** A partir da beta.3, “Mestre, pode prosseguir” também é aceito no fim da fala. A escuta termina após 3 segundos sem receber áudio ou ao atingir o limite total de 15 segundos. O reconhecimento ocorre localmente e pode levar alguns segundos.
 
 Use `/mesa revisar` sem parâmetros. Só você vê seu rascunho. Se ainda estiver processando, repita a consulta. Quando o bot reconhece a frase final, remove esse trecho. Se não reconhecer, mostra em privado o texto captado para você conferir. Nenhuma ação ou publicação ocorre só por falar. Mesmo sem o final, você pode confirmar o trecho com o código.
 

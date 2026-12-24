@@ -1,6 +1,6 @@
 # Autodimiourgia RPG
 
-**v0.8.0-beta.2 · 5A concluída · 5B adiada · Etapa 8 · Voz em validação · Mesa local em português**
+**v0.8.0-beta.3 · 5A concluída · 5B adiada · Etapa 8 · Voz em validação · Mesa local em português**
 
 O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira ouve o sino tocar debaixo d’água. Dois jogadores têm seis ações para trazer a tripulação de volta.
 

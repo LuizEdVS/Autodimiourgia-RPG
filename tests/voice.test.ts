@@ -234,6 +234,20 @@ test('fala do teste solo aceita pausas, pontuação e quebra de linha sem confun
   assert.equal(utterance('Vou investigar a torre. Mestre, pode seguir amanhã?'),'')
 })
 
+test('voz aceita prosseguir no final e mantém a ação privada até a confirmação',async t=>{
+  const {join,listen,say,table}=setup(t)
+  join()
+  say('vou investigar a torre, mestre, pode prosseguir.')
+  const preview=await listen()
+  assert.match(preview.content,/“vou investigar a torre”/)
+  assert.doesNotMatch(preview.content,/Não reconheci/)
+  assert.equal(message(preview).flags,64)
+  assert.equal(preview.copies,undefined)
+  assert.equal(table.game.state(1).pending,undefined)
+  for(const end of ['Mestre, não pode prosseguir.', 'Mestre, pode prosseguir depois.', 'Neste pode seguir.'])
+    assert.equal(utterance('vou investigar a torre, '+end),'')
+})
+
 test('sem o final, o autor recupera o rascunho em privado e só o usa depois de confirmar',async t=>{
   const {join,listen,say,send,table}=setup(t)
   join()
