@@ -10,7 +10,9 @@
    - **5C · Planejada** · Seleção de fornecedor, autorização e teto global em reais.
 6. **Concluída · Retomada e recuperação**. Opções 19 a 21, histórico, pendências privadas, ensaio de migração v6 e [restauração em pasta vazia](RECUPERACAO.md).
 7. **Em validação** · [Bot do Discord](DISCORD.md) com mesa solo, grupos e participações especiais. O teste de quatro a seis pessoas foi adiado.
-8. **Em validação** · [Voz local e transcrição](VOZ.md) com consentimento individual e alternativa por texto.
+8. Voz na chamada do Discord.
+   - **8A · Em validação** · [Voz local e transcrição por comando](VOZ.md).
+   - **8B · Planejada** · Conversação natural e escuta contínua com autorização individual por sessão.
 9. Troca de sistemas e histórias sem misturar mundos.
 10. Relações, reputação, economia e passagem do tempo.
 11. Interface visual, painel financeiro, dados 3D e criação de sistemas.
@@ -90,7 +92,7 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 - [x] Simular sacrifício obrigatório, sobrevivência, pausa, reinício, repetição de clique, falha de gravação e sessão seguinte. Conferir privacidade das respostas e migração de banco v9.
 - [ ] Quando houver duas contas disponíveis, conferir a visibilidade dos convites e jogar os dois desfechos no Discord. A validação de quatro a seis pessoas da 7B segue independente.
 
-## Etapa 08 · Voz e transcrição
+## Etapa 8A · Voz e transcrição por comando
 
 **Versão 0.8.0-beta.3 · Escuta e ajuste privado testados em chamada · Precisão em validação**
 
@@ -104,6 +106,20 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 - [x] Testar a escuta e corrigir um rascunho em privado no Discord. Em duas tentativas na beta.2, uma transcrição errou a ação e a outra acertou a ação mas trocou o final por “Mestre, pode prosseguir”.
 - [x] Aceitar também “Mestre, pode prosseguir” no final, mantendo a confirmação por código. Testado localmente na beta.3.
 - [ ] Retestar o final alternativo na chamada, medir a precisão das ações, confirmar uma ação e testar o cancelamento. Depois, validar duas contas na mesma chamada e medir erros de atribuição, falas sobrepostas e atrasos.
+
+## Etapa 8B · Conversação natural e escuta contínua
+
+**Planejada · Após a validação da 8A**
+
+O grupo poderá conversar e ouvir o Mestre na mesma chamada, sem digitar um comando a cada fala. Cada jogador poderá continuar usando texto.
+
+- [ ] Oferecer quatro modos de voz. No **manual**, o jogador autoriza cada fala como na 8A. No **semiautomático**, chama o Mestre por uma palavra de ativação. No **automático**, o Mestre acompanha os turnos e responde quando necessário. No **imersivo**, ele também interpreta os diálogos entre personagens e atua como os NPCs.
+- [ ] Pedir autorização individual no início de cada sessão, indicar quando a escuta está ativa e permitir que cada pessoa a desative a qualquer momento. Suspender a captura durante pausas, ao encerrar e quando alguém de fora entrar na chamada.
+- [ ] Identificar quem falou, aguardar o fim da fala e permitir que os jogadores interrompam a narração. Se duas vozes se sobrepuserem e houver dúvida, pedir esclarecimento antes de atribuir a ação.
+- [ ] Distinguir diálogo em personagem, estratégia, conversa pessoal e ação declarada. Confirmar por voz quando houver dúvida e permitir corrigir ou cancelar antes da execução.
+- [ ] Oferecer o botão de rolagem quando o teste for necessário, aplicar os bônus da ficha e narrar o resultado em voz alta. Registrar na campanha apenas acontecimentos de jogo confirmados, sem guardar o áudio bruto nem conversas pessoais.
+
+**Teste de aceitação** · Dois jogadores autorizam a escuta uma vez. Um propõe investigar a torre e o outro pede que espere. O Mestre aguarda a decisão final, oferece a rolagem ao jogador certo e narra o resultado sem exigir digitação. Verificar também interrupção, falas simultâneas, pausa, retirada de consentimento e retorno ao modo manual. Conferir que a conversa fora do jogo ficou fora do diário.
 
 ## Etapa 11 · Painel financeiro do RPG
 
