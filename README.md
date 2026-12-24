@@ -6,6 +6,14 @@ O último barco do porto desapareceu dentro da lente de um farol. Uma barqueira 
 
 [Baixar o código](https://github.com/LuizEdVS/Autodimiourgia-RPG/archive/refs/heads/main.zip) · [Guia da aventura](docs/FAROL.md) · [Plano de desenvolvimento](docs/PLANO.md) · [Como contribuir](CONTRIBUTING.md)
 
+## Licença
+
+O Autodimiourgia RPG é um projeto de código disponível sob a [PolyForm Noncommercial License 1.0.0](LICENSE). Você pode jogar com amigos, estudar o código, adaptá-lo e [enviar melhorias](CONTRIBUTING.md) para fins não comerciais.
+
+Ao distribuir cópias, mesmo parciais ou modificadas, inclua o texto da licença ou o [endereço oficial](https://polyformproject.org/licenses/noncommercial/1.0.0) e preserve o aviso de autoria de LuizEdVS em [NOTICE](NOTICE).
+
+A licença não concede autorização geral para vender o bot ou oferecer acesso pago. Para usos fora das permissões da licença, obtenha autorização dos titulares dos direitos. Dependências, modelos e outros materiais de terceiros mantêm suas próprias licenças.
+
 ## Simular o orçamento sem gastar
 
 Abra **INICIAR.cmd** e escolha **23**. A dupla joga uma aventura com narração simulada. O comando `custo` mostra estimativas e reservas por sessão, campanha e agente. O jogo passa para a narração local quando faltar saldo. A simulação nunca acessa a API, mesmo com uma chave no computador. [Veja o teste de duas tentativas](docs/FAROL.md#simulação-do-orçamento).

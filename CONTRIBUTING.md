@@ -17,4 +17,8 @@ O verificador revisa o índice inteiro do Git, inclusive arquivos já selecionad
 
 Abra uma issue com o comportamento esperado, o observado e passos usando dados fictícios. Em pull requests, descreva o impacto nas fichas antigas, os testes e o caminho para desfazer uma migração. Não inclua o banco local nem material de terceiros sem autorização.
 
-O repositório ainda não tem uma licença definida. Antes de publicar alterações, confira autoria, histórico e direitos dos materiais. Não há publicação automática configurada.
+## Licença das contribuições
+
+Envie apenas material que você tenha o direito de licenciar. Ao propor uma contribuição para inclusão no projeto, você a disponibiliza sob a [PolyForm Noncommercial License 1.0.0](LICENSE), salvo acordo específico em separado. Você mantém a autoria da sua contribuição.
+
+Preserve o aviso obrigatório em [NOTICE](NOTICE). Ao incluir dependências ou materiais de terceiros, informe a origem e a licença na proposta para permitir a revisão de compatibilidade.

@@ -134,6 +134,24 @@ test('índice aceita texto público e recusa uma credencial fictícia já seleci
   writeFileSync(readme,'Manual')
   assert.throws(()=>inspectIndex(code),/privado/)
 })
+test('índice aceita LICENSE e NOTICE na raiz e verifica o conteúdo dos dois',t=>{
+  const {code,git}=fixture(t)
+  git('init','-q')
+  for (const name of ['LICENSE','NOTICE']) {
+    const file=join(code,name)
+    writeFileSync(file,readFileSync(join(app,name)))
+    git('add',name)
+    assert.doesNotThrow(()=>inspectIndex(code))
+    writeFileSync(file,'DISCORD_'+'TOKEN=teste-ficticio')
+    git('add',name)
+    assert.throws(()=>inspectIndex(code),/privado/)
+    writeFileSync(file,readFileSync(join(app,name)))
+    git('add',name)
+  }
+  writeFileSync(join(code,'NOTICE.local'),'privado')
+  git('add','-f','NOTICE.local')
+  assert.throws(()=>inspectIndex(code),/lista pública/)
+})
 test('recusa um arquivo privado incluído à força no índice',t=>{
   const {code,git}=fixture(t)
   git('init','-q')

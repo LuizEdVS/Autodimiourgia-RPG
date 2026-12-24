@@ -20,7 +20,7 @@
 
 ## Antes de cada atualização
 
-Revisar contribuições, privacidade e testes numa cópia limpa. A escolha da licença continua pendente. Manter dados pessoais, instruções privadas e extensões locais fora do repositório. A atualização nunca deve substituir o diretório particular.
+Revisar contribuições, privacidade e testes numa cópia limpa. Preservar a [PolyForm Noncommercial License 1.0.0](../LICENSE) e o [aviso de autoria](../NOTICE) nas distribuições do projeto. Manter dados pessoais, instruções privadas e extensões locais fora do repositório. A atualização nunca deve substituir o diretório particular.
 
 ## Etapa 5A · Testes sem custo
 

@@ -1,6 +1,7 @@
 {
   "name": "autodimiourgia-voz",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "dependencies": {
     "@discordjs/voice": "0.19.2",
     "@huggingface/transformers": "3.8.1",
