@@ -94,7 +94,7 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 
 ## Etapa 8A · Voz e transcrição por comando
 
-**Versão 0.8.0-beta.3 · Escuta e ajuste privado testados em chamada · Precisão em validação**
+**Versão 0.8.0-beta.3 · Ação por voz e cancelamento confirmados em teste solo · Precisão em validação**
 
 - [x] Conectar o Mestre à chamada do anfitrião por solicitação e narrar a cena com a voz pt-BR do Windows. Manter o texto disponível.
 - [x] Pedir autorização individual para cada trecho. Avisar no canal antes de assinar o áudio daquele jogador. Interromper na pausa, saída, perda de conexão ou cancelamento. Sem gravação de áudio em arquivo.
@@ -105,7 +105,10 @@ A integração não requer a API paga da OpenAI. O teste com o provedor real per
 - [x] Dar até 3 segundos de pausa entre os trechos, ajustar o volume baixo e oferecer revisão privada mesmo quando a frase final não for reconhecida. Permitir correção com novo código, sem ampliar o prazo.
 - [x] Testar a escuta e corrigir um rascunho em privado no Discord. Em duas tentativas na beta.2, uma transcrição errou a ação e a outra acertou a ação mas trocou o final por “Mestre, pode prosseguir”.
 - [x] Aceitar também “Mestre, pode prosseguir” no final, mantendo a confirmação por código. Testado localmente na beta.3.
-- [ ] Retestar o final alternativo na chamada, medir a precisão das ações, confirmar uma ação e testar o cancelamento. Depois, validar duas contas na mesma chamada e medir erros de atribuição, falas sobrepostas e atrasos.
+- [x] Repetir a mesma ação duas vezes em chamada solo com o final “Mestre, pode prosseguir”. A transcrição preservou a ação nas duas tentativas. Na primeira, trocou “Mestre” por “Neste”. Na segunda, separou o final corretamente.
+- [x] Cancelar o primeiro rascunho com `/mesa voz` e a opção `parar`. A consulta privada confirmou que o rascunho já estava indisponível antes do prazo de expiração.
+- [x] Confirmar a segunda ação por código, sem editar o texto. O bot propôs o teste de Investigar com o bônus correto e aguardou a rolagem manual.
+- [ ] Medir a precisão com frases variadas. Na chamada com duas contas, verificar a atribuição das falas, as sobreposições e o tempo de resposta.
 
 ## Etapa 8B · Conversação natural e escuta contínua
 
